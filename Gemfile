@@ -45,6 +45,7 @@ gem "public_suffix" # Registrable domains, for the budgets of metadata document 
 gem "zip_kit"
 gem "mittens"
 gem "useragent", bc: "useragent"
+gem "mcp", "~> 1.13" # The MCP endpoint at mcp.manage.meriin.com
 
 # Operations
 gem "autotuner"
