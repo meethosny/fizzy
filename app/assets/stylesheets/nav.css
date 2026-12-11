@@ -80,10 +80,6 @@
     transform-origin: top center;
     translate: 0;
     z-index: var(--z-nav);
-
-    @media (max-height: 668px) {
-      max-block-size: calc(100dvh - var(--block-space));
-    }
   }
 
   .nav__scroll-container {
