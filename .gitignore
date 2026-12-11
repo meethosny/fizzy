@@ -40,4 +40,7 @@
 /config/master.key
 
 /config/credentials/*.key
+
+# Ignore Kamal's deploy secrets.
+/.kamal/secrets
 .DS_Store
