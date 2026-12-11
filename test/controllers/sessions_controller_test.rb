@@ -9,6 +9,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "new hides the vendor attribution line but keeps the help link" do
+    untenanted do
+      get new_session_path
+    end
+
+    assert_no_match "designed, built, and backed by", response.body
+    assert_match "Need help?", response.body
+  end
+
   test "new redirects authenticated users" do
     sign_in_as :kevin
 

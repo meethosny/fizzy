@@ -12,6 +12,12 @@ class Public::BoardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "show hides the vendor attribution line" do
+    get published_board_path(boards(:writebook))
+
+    assert_no_match "designed, built, and backed by", response.body
+  end
+
   test "not found if the board is not published" do
     key = boards(:writebook).publication.key
 

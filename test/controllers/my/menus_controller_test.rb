@@ -12,6 +12,13 @@ class My::MenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "show hides the vendor attribution line" do
+    get my_menu_path
+
+    assert_no_match "designed, built, and backed by", response.body
+    assert_select "footer.nav__footer", count: 0
+  end
+
   test "etag invalidates when filters change" do
     get my_menu_path
     assert_response :success
