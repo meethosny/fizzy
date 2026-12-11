@@ -19,7 +19,9 @@ ssh:
 # Automatic SSL
 proxy:
   ssl: true                # Set this to false if you *don't* want SSL
-  host: manage.meriin.com
+  hosts:
+    - manage.meriin.com
+    - mcp.manage.meriin.com
 
 # Your application configuration (secrets come from .kamal/secrets).
 env:
@@ -30,8 +32,15 @@ env:
     - SMTP_USERNAME
     - SMTP_PASSWORD
     - OAUTH_TOKEN_PEPPER
+    - CONNECTED_APPS_PREVIEW_REVIEWERS
   clear:
     BASE_URL: https://manage.meriin.com
+    OAUTH_ACCEPTANCE_ENABLED: true
+    CONNECTED_APPS_PREVIEW: true
+    FIZZY_OAUTH_MCP_RESOURCES: https://mcp.manage.meriin.com/mcp
+    OAUTH_CIMD_ENABLED: true
+    OAUTH_CIMD_ALLOWED_HOSTS: claude.ai mcp.claude.ai claude.com chatgpt.com
+    OAUTH_CIMD_OPEN_REGISTRATION: false
     MAILER_FROM_ADDRESS: fizzy@updates.meriin.com
     SMTP_ADDRESS: smtp.resend.com
     MULTI_TENANT: true # Anyone allowed below can create accounts (one per product or company)

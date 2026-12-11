@@ -1,6 +1,24 @@
 require "application_system_test_case"
 
 class OauthConsentTest < ApplicationSystemTestCase
+  include OauthAvailabilityTestHelper
+
+  test "all accounts is an explicit choice even for a single membership" do
+    resource = "https://mcp.manage.meriin.com/mcp"
+    client = oauth_clients(:recognized_mcp)
+    with_oauth_config(mcp_resources: [ resource ]) do
+      sign_in_as users(:david)
+      visit new_oauth_authorization_url(script_name: nil, client_id: client.client_id, redirect_uri: client.redirect_uris.first,
+        response_type: "code", code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        code_challenge_method: "S256", scope: "read write", resource: resource)
+
+      assert_unchecked_field "All my accounts"
+      choose "All my accounts"
+      assert_checked_field "All my accounts"
+      assert_text "every account you belong to"
+    end
+  end
+
   # The test environment turns forgery protection off, and with it the Origin
   # check a browser's consent POST must pass in production. On here, so the
   # browser's own headers are judged: a consent page sent with

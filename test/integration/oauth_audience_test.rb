@@ -1,9 +1,11 @@
 require "test_helper"
 
 # Grants for the hosted MCP server (hosted plan, phase B): audienced to it by
-# RFC 8707's resource parameter, bound to the one account picked at consent,
+# RFC 8707's resource parameter, limited to the reach chosen at consent,
 # and refused by Fizzy's own API.
 class OauthAudienceTest < ActionDispatch::IntegrationTest
+  include OauthAvailabilityTestHelper
+
   MCP_RESOURCE = "https://mcp.example.com/mcp"
   CODE_VERIFIER = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
 
@@ -25,7 +27,10 @@ class OauthAudienceTest < ActionDispatch::IntegrationTest
     get_consent resource: MCP_RESOURCE
 
     assert_response :success
-    assert_select "input[type=radio][name=account_id]", 2
+    assert_select "input[type=radio][name=account_id]", 3
+    assert_select "input[value=all]:not([checked])"
+    assert_match "All my accounts", response.body
+    assert_no_match /in that account|only to the account/, response.body
     assert_select "input[type=radio][name=account_id][value=?]", accounts("37s").id
     assert_select "input[type=radio][name=account_id][value=?]", accounts(:initech).id
     assert_select "input[type=hidden][name=resource][value=?]", MCP_RESOURCE
@@ -38,7 +43,7 @@ class OauthAudienceTest < ActionDispatch::IntegrationTest
       get_consent resource: resource
 
       assert_response :success
-      assert_select "select[name=account_id]", 0
+      assert_select "input[name=account_id]", 0
       assert_select "input[name=resource]", 0
     end
   end
@@ -220,14 +225,65 @@ class OauthAudienceTest < ActionDispatch::IntegrationTest
     assert_equal "access_denied", redirect_params["error"]
   end
 
-  test "an unvetted client is shown, not sent, that there's no account to connect" do
+  test "an unvetted redirect is shown the no-account error locally" do
     sign_in_as Identity.create!(email_address: "nobody@example.com")
-    @client = Oauth::Client.create!(name: "Hosted", redirect_uris: %w[ https://connector.example.com/callback ], scopes: %w[ read write ], dynamically_registered: true)
+    client = oauth_clients(:recognized_mcp)
+    client.update!(redirect_uris: [ "https://claude.ai/callback" ])
 
     get_consent resource: MCP_RESOURCE
 
     assert_response :bad_request
     assert_select "[data-oauth-error=?]", "access_denied"
+  end
+
+  test "only recognized document clients can request MCP access or redeem an MCP code" do
+    sign_in_as :david
+    [ oauth_clients(:mcp_client), oauth_clients(:recognized_mcp) ].each do |client|
+      with_oauth_config(cimd_allowed_hosts: []) do
+        @client = client
+        params = consent_params(resource: MCP_RESOURCE, account_id: "all", client_id: client.client_id)
+        untenanted { get new_oauth_authorization_path, params: params }
+        assert_response :bad_request
+        assert_select "[data-oauth-error=?]", "unauthorized_client"
+        untenanted { post oauth_authorization_path, params: params }
+        assert_response :bad_request
+        assert_nil response.location
+
+        code = Oauth::AuthorizationCode.generate(**params.slice(:client_id, :redirect_uri, :scope, :code_challenge),
+          identity_id: identities(:david).id, account_id: accounts("37s").id, audience: MCP_RESOURCE)
+        assert_no_difference "Identity::AccessToken.count" do
+          redeem code
+        end
+        assert_response :bad_request
+        assert_equal "invalid_grant", response.parsed_body["error"]
+      end
+    end
+  end
+
+  test "all accounts consent survives rotation only while a membership remains" do
+    identities(:david).update!(staff: false)
+    sign_in_as :david
+    with_oauth_availability(preview: true) do
+      get_consent resource: MCP_RESOURCE
+      assert_response :forbidden
+    end
+
+    code = consent_code(resource: MCP_RESOURCE, account_id: "all")
+    redeem code
+    assert_response :success
+    refresh = { grant_type: "refresh_token", client_id: @client.client_id, refresh_token: response.parsed_body["refresh_token"] }
+    untenanted { post oauth_token_path, params: refresh, as: :json }
+    assert_response :success
+    assert_equal "read write", response.parsed_body["scope"]
+    grant = Identity::AccessToken.find_by_raw_token(response.parsed_body["access_token"])
+    assert_nil grant.account_id
+    assert_equal MCP_RESOURCE, grant.audience
+
+    refresh[:refresh_token] = response.parsed_body["refresh_token"]
+    identities(:david).users.update_all(active: false)
+    untenanted { post oauth_token_path, params: refresh, as: :json }
+    assert_response :bad_request
+    assert_equal "invalid_grant", response.parsed_body["error"]
   end
 
   test "a resource repeated as a bare key is invalid_target, not the last one named" do
@@ -363,13 +419,15 @@ class OauthAudienceTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_grant", response.parsed_body["error"]
   end
 
-  test "Fizzy's API refuses an audienced token" do
-    grant = identities(:david).access_tokens.create!(oauth_client: @client, permission: :write, audience: MCP_RESOURCE, account_id: accounts("37s").id)
+  test "Fizzy's API refuses both single-account and all-accounts MCP grants" do
+    [ accounts("37s"), nil ].each do |account|
+      grant = identities(:david).access_tokens.create!(oauth_client: oauth_clients(:recognized_mcp), permission: :write, audience: MCP_RESOURCE, account: account)
 
-    get user_path(users(:david)), env: bearer(grant), as: :json
+      get user_path(users(:david)), env: bearer(grant), as: :json
 
-    assert_response :unauthorized
-    assert_match 'error="invalid_token"', response.headers["WWW-Authenticate"]
+      assert_response :unauthorized
+      assert_match 'error="invalid_token"', response.headers["WWW-Authenticate"]
+    end
   end
 
   test "an account-bound token reaches its own account and no other" do
@@ -443,6 +501,7 @@ class OauthAudienceTest < ActionDispatch::IntegrationTest
 
   private
     def consent_params(**overrides)
+      @client = oauth_clients(:recognized_mcp) unless overrides.key?(:client_id)
       {
         client_id: @client.client_id,
         redirect_uri: @client.redirect_uris.first,

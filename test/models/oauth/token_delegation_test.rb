@@ -16,6 +16,16 @@ class Oauth::TokenDelegationTest < ActiveSupport::TestCase
     Rails.application.config.x.oauth.mcp_resources = @saved_resources
   end
 
+  test "mint rechecks the last active membership of an identity-wide subject" do
+    @subject.update_columns account_id: nil
+    exchange = delegation(allow_all_accounts: true).validate!
+    users(:david).update_columns active: false
+
+    assert_no_difference "Identity::AccessToken.delegated.count" do
+      assert_raises(Oauth::TokenDelegation::Refusal) { exchange.mint! }
+    end
+  end
+
   test "mint issues one token under the subject grant, with no refresh token and no client touch" do
     assert_no_changes -> { @client.reload.updated_at } do
       @token = delegation.validate!.mint!

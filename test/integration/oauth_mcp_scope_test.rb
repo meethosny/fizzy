@@ -15,6 +15,8 @@ class OauthMcpScopeTest < ActionDispatch::IntegrationTest
   ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"
 
   setup do
+    @saved_hosts = Rails.application.config.x.oauth.cimd_allowed_hosts
+    Rails.application.config.x.oauth.cimd_allowed_hosts = [ URI(COPILOT_URL).host ]
     @saved_resources = Rails.application.config.x.oauth.mcp_resources
     Rails.application.config.x.oauth.mcp_resources = [ MCP_RESOURCE ]
 
@@ -29,6 +31,7 @@ class OauthMcpScopeTest < ActionDispatch::IntegrationTest
   end
 
   teardown do
+    Rails.application.config.x.oauth.cimd_allowed_hosts = @saved_hosts
     Rails.application.config.x.oauth.mcp_resources = @saved_resources
   end
 
@@ -107,13 +110,13 @@ class OauthMcpScopeTest < ActionDispatch::IntegrationTest
     assert_select "[data-oauth-error=?]", "invalid_scope"
   end
 
-  test "a dynamically registered client may ask for mcp" do
+  test "a dynamically registered client cannot request MCP through the implicit resource" do
     client = oauth_clients(:mcp_client)
 
     untenanted { get new_oauth_authorization_path, params: authorization_for(client, scope: "mcp read write") }
 
-    assert_response :success
-    assert_select "input[name=account_id]"
+    assert_response :bad_request
+    assert_select "[data-oauth-error=?]", "unauthorized_client"
   end
 
   test "a registration naming mcp registers read and write" do

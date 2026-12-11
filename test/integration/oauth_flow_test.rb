@@ -1,7 +1,29 @@
 require "test_helper"
 
 class OauthFlowTest < ActionDispatch::IntegrationTest
-  include OauthClientCredentialsTestHelper
+  include OauthClientCredentialsTestHelper, OauthAvailabilityTestHelper
+
+  test "MCP advertises the configured audience, API issuer and both scopes" do
+    https!
+    host! "manage.meriin.com"
+    untenanted { get "/.well-known/oauth-authorization-server" }
+    issuer = response.parsed_body.fetch("issuer")
+    assert_equal "https://manage.meriin.com", issuer
+    assert_includes response.parsed_body["token_endpoint_auth_methods_supported"], "none"
+    assert_includes response.parsed_body["code_challenge_methods_supported"], "S256"
+    assert response.parsed_body["client_id_metadata_document_supported"]
+    assert response.parsed_body["authorization_response_iss_parameter_supported"]
+
+    resource = "https://mcp.manage.meriin.com/mcp"
+    with_oauth_config(mcp_resources: [ resource ]) do
+      host! "mcp.manage.meriin.com"
+      untenanted { get "/.well-known/oauth-protected-resource/mcp" }
+      assert_response :success
+      assert_equal resource, response.parsed_body["resource"]
+      assert_equal [ issuer ], response.parsed_body["authorization_servers"]
+      assert_equal %w[ read write ], response.parsed_body["scopes_supported"]
+    end
+  end
 
   # Authorization Endpoint
 

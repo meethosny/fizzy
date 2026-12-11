@@ -42,3 +42,15 @@ personal_access:
     - write
   dynamically_registered: false
   trusted: true
+
+recognized_mcp:
+  client_id: https://claude.ai/oauth/test-client
+  name: Recognized MCP client
+  redirect_uris:
+    - http://127.0.0.1:8888/callback
+  scopes:
+    - read
+    - write
+  client_id_metadata_document: true
+  metadata_fetched_at: <%= Time.current %>
+  metadata_expires_at: <%= 1.day.from_now %>

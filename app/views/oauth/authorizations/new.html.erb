@@ -33,12 +33,11 @@
     <%= f.hidden_field :response_type, value: "code" %>
     <%= f.hidden_field :resource, value: @resource if @resource %>
 
-    <%# Account binding sets @accounts: a connection then reaches the one account chosen here %>
     <% if @accounts %>
-      <%= render "oauth/authorizations/account_picker", form: f, accounts: @accounts, selected_account_id: @account_id %>
+      <%= render "oauth/authorizations/account_picker", form: f, accounts: @accounts, selected_account_id: @account_id, allow_all_accounts: @allow_all_accounts %>
     <% end %>
 
-    <%= render "oauth/authorizations/access", form: f, client: @client, scope: @scope, one_account: @accounts.present? %>
+    <%= render "oauth/authorizations/access", form: f, client: @client, scope: @scope, one_account: @accounts.present?, allow_all_accounts: @allow_all_accounts %>
 
     <p class="oauth-consent__fine-print txt-x-small txt-subtle margin-none">
       If you change your mind, you can revoke its access at any time in <%= link_to "Connected apps", my_connected_apps_path, class: "txt-link" %>.

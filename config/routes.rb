@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   get "/.well-known/oauth-authorization-server", to: "oauth/metadata#show"
   get "/.well-known/oauth-protected-resource", to: "oauth/protected_resource_metadata#show"
 
+  constraints host: Mcp::Server::HOST do
+    post "/mcp", to: "mcp/server#create", format: false
+    get "/.well-known/oauth-protected-resource/mcp", to: "mcp/protected_resource_metadata#show"
+  end
+
   namespace :oauth do
     resource :authorization, only: %i[ new create ] do
       scope module: :authorizations do

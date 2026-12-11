@@ -238,8 +238,8 @@ class Oauth::AuthorizationsController < Oauth::BaseController
       end
     end
 
-    # A grant for the hosted MCP server is audienced to it (RFC 8707), and so
-    # bound to one account. A resource naming Fizzy's own API, or none, keeps
+    # A grant for the MCP server is audienced to it (RFC 8707).
+    # A resource naming Fizzy's own API, or none, keeps
     # the grant identity-wide, as every grant has been, unless the request
     # asks for the mcp scope: with no resource, that names the MCP server's
     # (Oauth.default_mcp_resource), the authorization server's default for
@@ -264,11 +264,14 @@ class Oauth::AuthorizationsController < Oauth::BaseController
       @audience.present?
     end
 
-    # An audienced grant reaches one account, which the person picks at consent
-    # from the active accounts they belong to.
     def set_accounts
       unless performed?
-        @accounts = Current.identity.users_with_active_accounts.map(&:account).sort_by { |account| account.name.to_s.downcase }
+        @allow_all_accounts = Oauth.mcp_resource?(@audience)
+        if @allow_all_accounts && !Mcp::Authentication.recognized?(@client)
+          return render_error "unauthorized_client", "Only recognized apps may connect to the MCP server"
+        end
+
+        @accounts = Current.identity.users_with_active_accounts.active.map(&:account).sort_by { |account| account.name.to_s.downcase }
 
         if @accounts.empty?
           redirect_with_error "access_denied", "You have no account to connect",
@@ -278,6 +281,8 @@ class Oauth::AuthorizationsController < Oauth::BaseController
     end
 
     def set_account
+      return if @allow_all_accounts && params[:account_id] == "all"
+
       unless performed?
         @account = @accounts.find { |account| account.id == params[:account_id] }
 
@@ -296,7 +301,9 @@ class Oauth::AuthorizationsController < Oauth::BaseController
     # redirect to a vetted target; Deny redirects anywhere allowed, since the
     # consent screen has named the host by then.
     def redirect_with_error(error, description, message: nil)
-      if params[:redirect_uri].present? && @client&.allows_redirect?(params[:redirect_uri]) && @client.vetted_redirect?(params[:redirect_uri])
+      if Oauth.mcp_resource?(resource_param) && !Mcp::Authentication.recognized?(@client)
+        render_error error, description, message: message
+      elsif params[:redirect_uri].present? && @client&.allows_redirect?(params[:redirect_uri]) && @client.vetted_redirect?(params[:redirect_uri])
         redirect_to error_redirect_uri(error, description), allow_other_host: true
       else
         render_error error, description, message: message

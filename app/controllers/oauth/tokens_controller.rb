@@ -259,14 +259,13 @@ class Oauth::TokensController < Oauth::BaseController
       end
     end
 
-    # An audienced code is bound to the account picked at consent, and it is
-    # honored only while the person still belongs to that account and the
-    # account is active.
     def validate_bound_account
-      if @auth_code.audience.present? || @auth_code.account_id.present?
-        unless @auth_code.audience.present? && @identity.users_with_active_accounts.exists?(account_id: @auth_code.account_id)
-          oauth_error "invalid_grant", "The authorized account is no longer available"
-        end
+      return unless @auth_code.audience.present? || @auth_code.account_id.present?
+
+      if Oauth.mcp_resource?(@auth_code.audience) && !Mcp::Authentication.recognized?(@client)
+        oauth_error "invalid_grant", "Only recognized apps may connect to the MCP server"
+      elsif @auth_code.audience.blank? || !account_available?(@identity, @auth_code)
+        oauth_error "invalid_grant", "The authorized account is no longer available"
       end
     end
 
@@ -278,12 +277,19 @@ class Oauth::TokensController < Oauth::BaseController
       end
     end
 
-    # A grant bound to an account lives only while the person still belongs to
-    # that account and it is active, as its code was redeemed: leaving the
-    # account ends what the grant can renew.
     def validate_refresh_bound_account
-      if @access_token.account_bound? && !@access_token.identity.users_with_active_accounts.exists?(account_id: @access_token.account_id)
+      return unless @access_token.audienced? || @access_token.account_bound?
+
+      unless account_available?(@access_token.identity, @access_token)
         oauth_error "invalid_grant", "The authorized account is no longer available"
+      end
+    end
+
+    def account_available?(identity, grant)
+      if grant.account_id
+        identity.users_with_active_accounts.active.exists?(account_id: grant.account_id)
+      else
+        Oauth.mcp_resource?(grant.audience) && identity.users_with_active_accounts.active.exists?
       end
     end
 

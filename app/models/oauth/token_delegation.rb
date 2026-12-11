@@ -1,6 +1,6 @@
 # RFC 8693 token delegation (hosted plan, phase C): the hosted Fizzy MCP
 # server exchanges the token a person's MCP client presented to it (an
-# audienced grant, which Fizzy's API refuses) for a short-lived, account-bound
+# audienced grant, which Fizzy's API refuses) for a short-lived
 # API token that acts for the same person. Ported from bc3's
 # Oauth::TokenDelegation, without the DPoP, agent and entitlement checks bc3
 # has and Fizzy doesn't; the error codes are bc3's
@@ -12,8 +12,9 @@
 #   fronts. That one check refuses Fizzy's own grants, personal access tokens
 #   and delegated tokens alike (they carry no audience), so delegation can't
 #   chain.
-# - Account: the subject must be bound to one account, and the minted token
-#   is bound to the same one.
+# - Account: HTTP exchanges require a single account. Only the in-process
+#   MCP dispatcher accepts all-accounts grants. Both preserve the subject's
+#   account binding and require a live membership.
 # - Lifecycle: the minted token records the subject grant. Ending that grant
 #   sweeps it, and every API request checks the grant is still there.
 # - Scope derives from the subject and only ever narrows.
@@ -71,12 +72,13 @@ class Oauth::TokenDelegation
 
   # api_resource says whether a resource identifier names Fizzy's own API, the
   # one resource a minted token is for, in any form the server advertises it.
-  def initialize(client:, subject_token:, api_resource:, requested_scope: nil, resource: nil)
+  def initialize(client:, subject_token:, api_resource:, requested_scope: nil, resource: nil, allow_all_accounts: false)
     @client = client
     @api_resource = api_resource
     @subject_token = subject_token
     @requested_scope = requested_scope
     @resource = resource
+    @allow_all_accounts = allow_all_accounts
   end
 
   # Raises a Refusal in the endpoint's pinned order: client eligibility, then
@@ -145,7 +147,7 @@ class Oauth::TokenDelegation
         refuse_subject reason
       elsif !subject.audienced? || !client.fronts?(subject.audience)
         raise Refusal.new("invalid_grant", "Subject token is not audienced to this client's protected resource")
-      elsif !subject.account_bound?
+      elsif !subject.account_bound? && !@allow_all_accounts
         raise Refusal.new("invalid_grant", "Subject token is not account-bound")
       elsif !membership_live?
         raise Refusal.new("invalid_grant", "Subject token's user no longer has account access")
@@ -180,8 +182,9 @@ class Oauth::TokenDelegation
     # token will work: a person who has left the account, or an account that
     # has gone, earns a refusal rather than a dead credential.
     def membership_live?
-      user = User.find_by(identity_id: subject.identity_id, account_id: subject.account_id)
-      user&.active? && user.account.active?
+      memberships = subject.identity.users_with_active_accounts.active
+      memberships = memberships.where(account_id: subject.account_id) if subject.account_bound?
+      memberships.lock.exists?
     end
 
     # RFC 8707: a resource names where the minted token will be used. Fizzy's

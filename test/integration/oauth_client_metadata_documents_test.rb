@@ -23,6 +23,37 @@ class OauthClientMetadataDocumentsTest < ActionDispatch::IntegrationTest
       headers: { content_type: "application/json" }
   end
 
+  test "Claude and ChatGPT public metadata connect to MCP only while allowlisted" do
+    sign_in_as :david
+    resource = "https://mcp.manage.meriin.com/mcp"
+    documents = [
+      { client_id: URL, client_name: "Claude", redirect_uris: [ CALLBACK ], token_endpoint_auth_method: "none" },
+      { client_id: "https://chatgpt.com/oauth/client.json", client_name: "ChatGPT",
+        redirect_uris: [ "https://chatgpt.com/connector_platform_oauth_redirect" ], token_endpoint_auth_method: "private_key_jwt",
+        token_endpoint_auth_methods_supported: %w[ none private_key_jwt ], jwks_uri: "https://chatgpt.com/oauth/jwks.json" }
+    ]
+
+    with_oauth_config(mcp_resources: [ resource ], cimd_open_registration: false) do
+      documents.each do |document|
+        url = document[:client_id]
+        document[:grant_types] = %w[ authorization_code refresh_token urn:ietf:params:oauth:grant-type:jwt-bearer ]
+        stub_request(:get, url).to_return status: 200, body: document.to_json, headers: { content_type: "application/json" }
+        params = authorization.merge(client_id: url, redirect_uri: document[:redirect_uris].first, resource: resource, account_id: "all")
+
+        with_oauth_config(cimd_allowed_hosts: []) do
+          untenanted { post oauth_authorization_path, params: params }
+          assert_response :bad_request
+          assert_nil Oauth::Client.find_presented(url)
+        end
+
+        untenanted { post oauth_authorization_path, params: params }
+        assert_response :redirect
+        assert_equal "http://www.example.com", Rack::Utils.parse_query(URI(response.location).query)["iss"]
+        assert Oauth::Client.find_presented(url).metadata_document?
+      end
+    end
+  end
+
   test "metadata advertises metadata documents only while they're on" do
     untenanted { get "/.well-known/oauth-authorization-server" }
     assert_equal true, response.parsed_body["client_id_metadata_document_supported"]

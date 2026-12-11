@@ -5,7 +5,9 @@
   <legend class="oauth-access__legend"><strong>Access</strong></legend>
 
   <p class="oauth-access__reach txt-small txt-subtle margin-none">
-    <% if local_assigns[:one_account] %>
+    <% if local_assigns[:allow_all_accounts] %>
+      It acts as you and can only reach what you can in the accounts you choose.
+    <% elsif local_assigns[:one_account] %>
       It acts as you, so it reaches only what you can, in that account.
     <% else %>
       It acts as you, so it reaches only what you can, in every account you belong to.

@@ -142,11 +142,13 @@ class OauthTokenExchangeTest < ActionDispatch::IntegrationTest
     assert_invalid_grant "Subject token is not valid"
   end
 
-  test "a grant bound to no account is refused" do
-    @subject.update_columns account_id: nil
+  test "even an authenticated delegation client cannot exchange an all-accounts grant" do
+    subject = identities(:david).access_tokens.create!(oauth_client: oauth_clients(:recognized_mcp), audience: RESOURCE)
 
-    exchange
-    assert_invalid_grant "Subject token is not account-bound"
+    assert_no_difference "Identity::AccessToken.delegated.count" do
+      exchange subject_token: subject.raw_token
+      assert_invalid_grant "Subject token is not account-bound"
+    end
   end
 
   test "a person who has left the account is refused" do
