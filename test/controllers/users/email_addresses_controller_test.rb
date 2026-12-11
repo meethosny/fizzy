@@ -28,6 +28,17 @@ class Users::EmailAddressesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Please enter a valid email address", flash[:alert]
   end
 
+  test "create with an email address outside the allowed domains" do
+    with_allowed_email_domains("example.com") do
+      assert_no_emails do
+        post user_email_addresses_path(@user, script_name: @user.account.slug), params: { email_address: "someone@elsewhere.com" }
+      end
+
+      assert_redirected_to new_user_email_address_path(@user)
+      assert_equal "Only @example.com email addresses are allowed.", flash[:alert]
+    end
+  end
+
   test "create with same email as current" do
     assert_no_emails do
       post user_email_addresses_path(@user, script_name: @user.account.slug), params: { email_address: @user.identity.email_address }

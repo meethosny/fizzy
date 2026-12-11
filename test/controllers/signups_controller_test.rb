@@ -34,6 +34,21 @@ class SignupsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "create refuses an email address outside the allowed domains without sending mail" do
+    with_allowed_email_domains("meriin.com") do
+      untenanted do
+        assert_no_difference -> { Identity.count } do
+          assert_no_difference -> { MagicLink.count } do
+            post signup_path, params: { signup: { email_address: "someone@elsewhere.com" } }
+          end
+        end
+
+        assert_redirected_to new_signup_path
+        assert_equal "Only @meriin.com email addresses are allowed.", flash[:alert]
+      end
+    end
+  end
+
   test "create with invalid email address" do
     without_action_dispatch_exception_handling do
       untenanted do

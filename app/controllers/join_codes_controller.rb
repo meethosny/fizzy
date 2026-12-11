@@ -43,9 +43,8 @@ class JoinCodesController < ApplicationController
     end
 
     def ensure_email_address_is_allowed
-      unless Account::JoinCode.allows_email_address?(params.expect(:email_address))
-        domains = Account::JoinCode.allowed_email_domains.map { |domain| "@#{domain}" }
-        redirect_to join_path(code: @join_code.code), alert: "Only #{domains.to_sentence(two_words_connector: " or ", last_word_connector: ", or ")} email addresses can join."
+      unless Identity.allows_email_address?(params.expect(:email_address))
+        redirect_to join_path(code: @join_code.code), alert: Identity.email_domain_restriction_message
       end
     end
 

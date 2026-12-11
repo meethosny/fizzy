@@ -2,18 +2,11 @@ class Account::JoinCode < ApplicationRecord
   CODE_LENGTH = 12
   USAGE_LIMIT_MAX = 10_000_000_000
 
-  # Empty allows any email address; otherwise only addresses at these exact domains may join.
-  cattr_accessor :allowed_email_domains, default: []
-
   belongs_to :account
 
   validates :usage_limit, numericality: { less_than_or_equal_to: USAGE_LIMIT_MAX, message: "cannot be larger than the population of the planet" }
 
   scope :active, -> { where("usage_count < usage_limit") }
-
-  def self.allows_email_address?(email_address)
-    allowed_email_domains.empty? || allowed_email_domains.include?(email_address.to_s.split("@").last.to_s.downcase)
-  end
 
   before_create :generate_code, if: -> { code.blank? }
 

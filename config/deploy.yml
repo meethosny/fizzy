@@ -34,8 +34,8 @@ env:
     BASE_URL: https://manage.meriin.com
     MAILER_FROM_ADDRESS: fizzy@updates.meriin.com
     SMTP_ADDRESS: smtp.resend.com
-    MULTI_TENANT: false # Set to true to allow multiple accounts to sign up
-    ALLOWED_EMAIL_DOMAINS: meriin.com # Comma-separated; only these email domains can join through the join link
+    MULTI_TENANT: true # Anyone allowed below can create accounts (one per product or company)
+    ALLOWED_EMAIL_DOMAINS: meriin.com # Comma-separated; only these email domains can sign up, join, or change email to
     SOLID_QUEUE_IN_PUMA: true # Run background jobs in the app container
 
 

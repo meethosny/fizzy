@@ -37,22 +37,6 @@ class Account::JoinCodeTest < ActiveSupport::TestCase
     assert_not joined
   end
 
-  test "allows any email address when no domains are set" do
-    assert Account::JoinCode.allows_email_address?("someone@anywhere.com")
-  end
-
-  test "allows only email addresses at the exact allowed domains" do
-    Account::JoinCode.allowed_email_domains = %w[ meriin.com ]
-
-    assert Account::JoinCode.allows_email_address?("someone@meriin.com")
-    assert Account::JoinCode.allows_email_address?("someone@MERIIN.com")
-    assert_not Account::JoinCode.allows_email_address?("someone@evilmeriin.com")
-    assert_not Account::JoinCode.allows_email_address?("someone@mail.meriin.com")
-    assert_not Account::JoinCode.allows_email_address?("meriin.com@elsewhere.com")
-  ensure
-    Account::JoinCode.allowed_email_domains = []
-  end
-
   test "reset" do
     join_code = account_join_codes(:"37s")
     original_code = join_code.code

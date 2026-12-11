@@ -17,6 +17,8 @@ class SignupsController < ApplicationController
     signup = Signup.new(signup_params)
     if signup.valid?(:identity_creation)
       redirect_to_session_magic_link signup.create_identity
+    elsif signup.errors[:base].any?
+      redirect_to new_signup_path, alert: signup.errors[:base].first
     else
       head :unprocessable_entity
     end

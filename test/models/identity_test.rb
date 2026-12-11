@@ -30,6 +30,36 @@ class IdentityTest < ActiveSupport::TestCase
     end
   end
 
+  test "allows any email address when no domains are set" do
+    assert Identity.allows_email_address?("someone@anywhere.com")
+  end
+
+  test "allows only email addresses at the exact allowed domains" do
+    with_allowed_email_domains("meriin.com") do
+      assert Identity.allows_email_address?("someone@meriin.com")
+      assert Identity.allows_email_address?("someone@MERIIN.com")
+      assert_not Identity.allows_email_address?("someone@evilmeriin.com")
+      assert_not Identity.allows_email_address?("someone@mail.meriin.com")
+      assert_not Identity.allows_email_address?("meriin.com@elsewhere.com")
+    end
+  end
+
+  test "an identity outside the allowed domains cannot be created" do
+    with_allowed_email_domains("meriin.com") do
+      identity = Identity.new(email_address: "someone@elsewhere.com")
+
+      assert_not identity.valid?
+      assert_includes identity.errors[:email_address], "Only @meriin.com email addresses are allowed."
+      assert Identity.new(email_address: "someone@meriin.com").valid?
+    end
+  end
+
+  test "existing identities outside the allowed domains keep working" do
+    with_allowed_email_domains("meriin.com") do
+      assert identities(:david).valid?
+    end
+  end
+
   test "join" do
     identity = identities(:david)
     account = accounts(:initech)

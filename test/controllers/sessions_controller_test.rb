@@ -45,6 +45,21 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "create for a new user outside the allowed domains signs no one up" do
+    with_allowed_email_domains("meriin.com") do
+      untenanted do
+        assert_no_difference -> { MagicLink.count } do
+          assert_no_difference -> { Identity.count } do
+            post session_path, params: { email_address: "nonexistent-#{SecureRandom.hex(6)}@elsewhere.com" }
+          end
+        end
+
+        assert_redirected_to new_session_path
+        assert_equal "Only @meriin.com email addresses are allowed.", flash[:alert]
+      end
+    end
+  end
+
   test "create for a new user when single tenant mode already has a tenant" do
     with_multi_tenant_mode(false) do
       untenanted do

@@ -63,6 +63,14 @@ module SessionTestHelper
     integration_session.default_url_options = original_options
   end
 
+  def with_allowed_email_domains(*domains)
+    previous = Identity.allowed_email_domains
+    Identity.allowed_email_domains = domains
+    yield
+  ensure
+    Identity.allowed_email_domains = previous
+  end
+
   def with_multi_tenant_mode(enabled)
     previous = Account.multi_tenant
     Account.multi_tenant = enabled

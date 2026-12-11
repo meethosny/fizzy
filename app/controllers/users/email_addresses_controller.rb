@@ -25,6 +25,8 @@ class Users::EmailAddressesController < ApplicationController
     def ensure_valid_email_address
       if !new_email_address.match?(URI::MailTo::EMAIL_REGEXP)
         error = "Please enter a valid email address"
+      elsif !Identity.allows_email_address?(new_email_address)
+        error = Identity.email_domain_restriction_message
       elsif (identity = Identity.find_by_email_address(new_email_address))
         if identity == @user.identity
           error = "That is already your email address"

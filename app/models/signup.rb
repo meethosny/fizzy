@@ -7,6 +7,7 @@ class Signup
   attr_reader :account, :user
 
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, on: :identity_creation
+  validate :email_address_domain_must_be_allowed, on: :identity_creation
   validates :full_name, :identity, presence: true, on: :completion
   validates :full_name, length: { maximum: 240 }
 
@@ -44,6 +45,10 @@ class Signup
   end
 
   private
+    def email_address_domain_must_be_allowed
+      errors.add(:base, Identity.email_domain_restriction_message) unless Identity.allows_email_address?(email_address)
+    end
+
     # Override to customize the handling of external accounts associated to the account.
     def create_tenant
       nil

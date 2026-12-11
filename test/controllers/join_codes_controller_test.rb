@@ -40,30 +40,26 @@ class JoinCodesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create refuses an email address outside the allowed domains" do
-    Account::JoinCode.allowed_email_domains = %w[ example.com ]
-
-    assert_no_difference -> { Identity.count } do
-      assert_no_difference -> { User.count } do
-        post join_path(code: @join_code.code, script_name: @account.slug), params: { email_address: "someone@elsewhere.com" }
+    with_allowed_email_domains("example.com") do
+      assert_no_difference -> { Identity.count } do
+        assert_no_difference -> { User.count } do
+          post join_path(code: @join_code.code, script_name: @account.slug), params: { email_address: "someone@elsewhere.com" }
+        end
       end
-    end
 
-    assert_redirected_to join_path(code: @join_code.code, script_name: @account.slug)
-    assert_equal "Only @example.com email addresses can join.", flash[:alert]
-  ensure
-    Account::JoinCode.allowed_email_domains = []
+      assert_redirected_to join_path(code: @join_code.code, script_name: @account.slug)
+      assert_equal "Only @example.com email addresses are allowed.", flash[:alert]
+    end
   end
 
   test "create accepts an email address in the allowed domains" do
-    Account::JoinCode.allowed_email_domains = %w[ example.com ]
+    with_allowed_email_domains("example.com") do
+      assert_difference -> { User.count }, 1 do
+        post join_path(code: @join_code.code, script_name: @account.slug), params: { email_address: "new_user@Example.com" }
+      end
 
-    assert_difference -> { User.count }, 1 do
-      post join_path(code: @join_code.code, script_name: @account.slug), params: { email_address: "new_user@Example.com" }
+      assert_redirected_to session_magic_link_url(script_name: nil)
     end
-
-    assert_redirected_to session_magic_link_url(script_name: nil)
-  ensure
-    Account::JoinCode.allowed_email_domains = []
   end
 
   test "create for existing identity" do
