@@ -152,8 +152,9 @@ b='$(BASE)'; if [ -z "$$b" ]; then u=$$(git rev-parse --abbrev-ref --symbolic-fu
 endef
 
 # Ruby files changed against the base, committed or not, plus untracked ones; deleted files left out.
+# Exits non-zero when the base or either file list can't be read, so an empty list means nothing changed.
 define changed_ruby
-b=$$($(base_ref)); m=$$(git merge-base "$$b" HEAD); { git diff --name-only --diff-filter=d "$$m" -- '*.rb' '*.rake' Gemfile Rakefile 'bin/*'; git ls-files -o --exclude-standard -- '*.rb' '*.rake'; } | sort -u | while read -r f; do [ -f "$$f" ] && printf '%s\n' "$$f"; done || true
+b=$$($(base_ref)); m=$$(git merge-base "$$b" HEAD) && d=$$(git diff --name-only --diff-filter=d "$$m" -- '*.rb' '*.rake' Gemfile Rakefile 'bin/*') && o=$$(git ls-files -o --exclude-standard -- '*.rb' '*.rake') || exit 2; printf '%s\n%s\n' "$$d" "$$o" | sort -u | while read -r f; do if [ -f "$$f" ]; then printf '%s\n' "$$f"; fi; done
 endef
 
 ##@ Start here
@@ -187,7 +188,7 @@ doctor: ## Check prerequisites per capability group, each with its fix; JSON=1 p
 
 .PHONY: lint-affected
 lint-affected: ## RuboCop over the Ruby files changed against BASE (seconds); run before each commit
-	@files=$$($(changed_ruby)); if [ -z "$$files" ]; then echo "lint-affected: no changed Ruby files"; exit 0; fi; \
+	@files=$$($(changed_ruby)) || { echo "lint-affected: cannot list the Ruby files changed against $$($(base_ref))" >&2; exit 2; }; if [ -z "$$files" ]; then echo "lint-affected: no changed Ruby files"; exit 0; fi; \
 	  $(TOOLCHAIN) printf '%s\n' "$$files" | xargs bin/rubocop -f simple --force-exclusion || exit 3
 
 .PHONY: test
