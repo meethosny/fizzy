@@ -10,7 +10,7 @@ module User::EmailAddressChangeable
     old_email_address = parsed_token&.params&.fetch("old_email_address")
     new_email_address = parsed_token&.params&.fetch("new_email_address")
 
-    if parsed_token.nil? || parsed_token.find != self || identity.email_address != old_email_address
+    if parsed_token.nil? || parsed_token.find != self || identity.email_address != old_email_address || !Identity.allows_email_address?(new_email_address)
       false
     else
       change_email_address(new_email_address)
