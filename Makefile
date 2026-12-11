@@ -244,11 +244,12 @@ brakeman: ## Brakeman static security scan
 
 # Same scan as bin/gitleaks-audit (`gitleaks dir` with .gitleaks.toml), but extended to skip the
 # untracked .wiki/, .local/ and .kamal/secrets: a real deploy secret there is not a repo leak.
-# That skip is safe only while .kamal/secrets stays out of git's index, so a tracked or staged copy fails first.
+# That skip is safe only while no .kamal/secrets is in git's index, so a tracked or staged copy fails first.
 .PHONY: secrets
 secrets: ## Gitleaks over the working tree, skipping untracked wiki, run output and deploy secrets
 	@command -v gitleaks >/dev/null 2>&1 || { echo "secrets: gitleaks is not on PATH. Run: brew install gitleaks" >&2; exit 4; }
-	@if [ -n "$$(git -C '$(REPO_ROOT)' ls-files -- .kamal/secrets)" ]; then echo "secrets: .kamal/secrets is tracked or staged, and it holds the deploy secrets. Take it out of the index (git rm --cached .kamal/secrets) before committing." >&2; exit 3; fi
+	@tracked=$$(git -C '$(REPO_ROOT)' ls-files -- ':(glob)**/.kamal/secrets') || { echo "secrets: cannot read git's index to check for .kamal/secrets" >&2; exit 3; }; \
+	  if [ -n "$$tracked" ]; then echo "secrets: $$tracked is tracked or staged, and it holds deploy secrets. Take it out of the index (git rm --cached <path>) before committing." >&2; exit 3; fi
 	@mkdir -p "$(CLI_DIR)" && printf '[extend]\npath = "%s/.gitleaks.toml"\n\n[allowlist]\npaths = [\n  %s,\n  %s,\n  %s,\n]\n' "$(REPO_ROOT)" "'''(^|/)\.wiki/'''" "'''(^|/)\.local/'''" "'''(^|/)\.kamal/secrets$$'''" >"$(CLI_DIR)/gitleaks.toml"
 	@gitleaks dir --no-banner --no-color --redact=50 --config "$(CLI_DIR)/gitleaks.toml" --report-path "$(CLI_DIR)/gitleaks-report.json" . || { echo "secrets: findings in $(CLI_DIR)/gitleaks-report.json" >&2; exit 3; }
 
