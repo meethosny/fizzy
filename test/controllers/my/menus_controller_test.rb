@@ -19,6 +19,19 @@ class My::MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "footer.nav__footer", count: 0
   end
 
+  test "pages load the menu with them, so it is complete when it opens" do
+    get cards_path
+
+    assert_select "turbo-frame#my_menu[src$='/my/menu']:not([loading])"
+  end
+
+  test "native apps, which hide the menu, load it only if it is shown" do
+    cookies[:x_user_agent] = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Hotwire Native iOS/1.0 bridge-components: [title]"
+    get cards_path
+
+    assert_select "turbo-frame#my_menu[src$='/my/menu'][loading=lazy]"
+  end
+
   test "etag invalidates when filters change" do
     get my_menu_path
     assert_response :success

@@ -16,7 +16,8 @@
         navigable_list_focus_on_selection_value: false,
         navigable_list_actionable_items_value: true,
         turbo_permanent: true } do %>
-    <%= turbo_frame_tag "my_menu", src: my_menu_path, loading: :lazy, target: "_top" do %>
+    <% # Load with the page so the whole menu is there when it opens; native apps hide it, so they keep it lazy %>
+    <%= turbo_frame_tag "my_menu", src: my_menu_path, loading: (:lazy if platform.native?), target: "_top" do %>
       <% # Passing empty block to avoid double-render  %>
       <%= render("my/menus/jump") { } %>
     <% end %>

@@ -64,8 +64,9 @@ export default class extends Controller {
     }
   }
 
+  // Only lazy frames: setting loading again on a frame that is already loading cancels and restarts its request.
   loadLazyFrames() {
-    Array.from(this.dialogTarget.querySelectorAll("turbo-frame")).forEach(frame => { frame.loading = "eager" })
+    Array.from(this.dialogTarget.querySelectorAll("turbo-frame[loading=lazy]")).forEach(frame => { frame.loading = "eager" })
   }
 
   captureKey(event) {
