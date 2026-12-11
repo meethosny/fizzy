@@ -39,6 +39,10 @@ class Signup::CompletionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert flash[:welcome_letter]
+
+    3.times { follow_redirect! if response.redirect? }
+    assert_response :success
+    assert_no_match "Jason Fried", response.body
   end
 
   test "create with blank name" do
