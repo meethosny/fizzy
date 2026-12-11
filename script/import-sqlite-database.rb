@@ -129,11 +129,11 @@ class Import
         membership = untenanted.memberships.find(oldest_admin.membership_id)
         account = import.accounts.sole
 
-        new_identity = find_or_create_allowed_identity(membership.identity.email_address)
-
         if Account.all.exists?(external_account_id: account.external_account_id)
           raise AccountExistsError, "Account already exists"
         else
+          new_identity = find_or_create_allowed_identity(membership.identity.email_address)
+
           @account = Account.create_with_owner(
             account: {
               external_account_id: account.external_account_id,
