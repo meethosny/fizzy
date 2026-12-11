@@ -70,12 +70,11 @@
                 0 0.4em 0.4em oklch(var(--lch-blue-medium) / 5%),
                 0 0.8em 0.8em oklch(var(--lch-blue-medium) / 5%);
     gap: var(--nav-section-gap);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     inset: 0 0 auto 0;
     margin-inline: auto;
     max-block-size: calc(100dvh - var(--block-space) - var(--footer-height));
     overflow: hidden;
-    padding-block-end: 0;
     scrollbar-gutter: stable both-edges;
     transform-origin: top center;
     translate: 0;
