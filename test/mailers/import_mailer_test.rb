@@ -48,6 +48,22 @@ class ImportMailerTest < ActionMailer::TestCase
     assert_match "isn't a Fizzy account export", email.body.encoded
   end
 
+  test "failed with disallowed_email_domain reason names the allowed domains" do
+    import = Account::Import.create!(account: Current.account, identity: identities(:david), status: :failed, failure_reason: :disallowed_email_domain)
+
+    with_allowed_email_domains("meriin.com") do
+      email = ImportMailer.failed(import)
+
+      assert_emails 1 do
+        email.deliver_now
+      end
+
+      assert_match "Only @meriin.com email addresses are allowed.", email.html_part.body.decoded
+      assert_match "Only @meriin.com email addresses are allowed.", email.text_part.body.decoded
+      assert_no_match "isn't a Fizzy account export", email.body.encoded
+    end
+  end
+
   test "failed with insufficient_storage_space reason keeps the server's storage out of the email" do
     import = Account::Import.create!(account: Current.account, identity: identities(:david), status: :failed, failure_reason: :insufficient_storage_space)
     email = ImportMailer.failed(import)

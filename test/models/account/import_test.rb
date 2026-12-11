@@ -370,6 +370,56 @@ class Account::ImportTest < ActiveSupport::TestCase
     export_tempfile&.unlink
   end
 
+  test "check refuses an export with a person outside the allowed email domains before importing anyone" do
+    identities(:jz).update!(email_address: "jz@outside.example")
+    import, export_tempfile = import_of_exported_37s_account
+    identities(:jz).destroy!
+
+    with_allowed_email_domains("37signals.com") do
+      assert_no_difference -> { Identity.count } do
+        assert_raises(Account::DataTransfer::RecordSet::DisallowedEmailDomainError) { import.check }
+      end
+    end
+
+    assert import.reload.failed_due_to_disallowed_email_domain?
+    assert_not Identity.exists?(email_address: "jz@outside.example")
+    assert_equal [ identities(:david) ], import.account.users.where.not(role: :system).map(&:identity)
+  ensure
+    export_tempfile&.close
+    export_tempfile&.unlink
+  end
+
+  test "process refuses to give an existing identity outside the allowed email domains a membership" do
+    outside_identity = identities(:jz)
+    outside_identity.update!(email_address: "jz@outside.example")
+    import, export_tempfile = import_of_exported_37s_account
+
+    with_allowed_email_domains("37signals.com") do
+      assert_raises(Account::DataTransfer::RecordSet::DisallowedEmailDomainError) { import.process }
+    end
+
+    assert import.reload.failed_due_to_disallowed_email_domain?
+    assert_not import.account.users.exists?(identity: outside_identity)
+  ensure
+    export_tempfile&.close
+    export_tempfile&.unlink
+  end
+
+  test "import under an email domain allowlist keeps people who have no identity" do
+    import, export_tempfile = import_of_exported_37s_account
+
+    with_allowed_email_domains("37signals.com") do
+      import.check
+      import.process
+    end
+
+    assert import.completed?
+    assert import.account.users.where(role: :system, identity: nil).exists?
+  ensure
+    export_tempfile&.close
+    export_tempfile&.unlink
+  end
+
   test "export and import round-trip preserves blobs and attachments" do
     source_account = accounts("37s")
     exporter = users(:david)
@@ -467,6 +517,27 @@ class Account::ImportTest < ActiveSupport::TestCase
   end
 
   private
+    def import_of_exported_37s_account
+      source_account = accounts("37s")
+      exporter = users(:david)
+
+      export = Account::Export.create!(account: source_account, user: exporter)
+      export.build
+
+      export_tempfile = Tempfile.new([ "export", ".zip" ])
+      export.file.open { |f| FileUtils.cp(f.path, export_tempfile.path) }
+
+      source_account.destroy!
+
+      target_account = Account.create_with_owner(account: { name: "Import Test" }, owner: { identity: exporter.identity, name: exporter.name })
+      import = Account::Import.create!(identity: exporter.identity, account: target_account)
+      Current.set(account: target_account) do
+        import.file.attach(io: File.open(export_tempfile.path), filename: "export.zip", content_type: "application/zip")
+      end
+
+      [ import, export_tempfile ]
+    end
+
     def with_oversized_tag(export_tempfile)
       bomb = Tempfile.new([ "oversized_export", ".zip" ])
       bomb.binmode

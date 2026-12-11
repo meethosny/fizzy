@@ -5,6 +5,7 @@ require "pathname"
 require "optparse"
 
 class AccountExistsError < StandardError; end
+class DisallowedEmailDomainError < StandardError; end
 
 class Import
   FIX_LINK_HOSTS = {
@@ -128,7 +129,7 @@ class Import
         membership = untenanted.memberships.find(oldest_admin.membership_id)
         account = import.accounts.sole
 
-        new_identity = Identity.find_or_create_by!(email_address: membership.identity.email_address)
+        new_identity = find_or_create_allowed_identity(membership.identity.email_address)
 
         if Account.all.exists?(external_account_id: account.external_account_id)
           raise AccountExistsError, "Account already exists"
@@ -159,6 +160,15 @@ class Import
       end
     end
 
+    # The import runs in one transaction, so refusing one address refuses the whole import.
+    def find_or_create_allowed_identity(email_address)
+      unless Identity.allows_email_address?(email_address)
+        raise DisallowedEmailDomainError, "#{email_address}: #{Identity.email_domain_restriction_message}"
+      end
+
+      Identity.find_or_create_by!(email_address: email_address)
+    end
+
     def copy_users
       step("Copying users", "Copied %{count} users in %{duration}") do
         mapping[:users] ||= {}
@@ -167,7 +177,7 @@ class Import
 
           if old_user.membership_id && old_user.active?
             membership = untenanted.memberships.find(old_user.membership_id)
-            new_identity = Identity.find_or_create_by!(email_address: membership.identity.email_address)
+            new_identity = find_or_create_allowed_identity(membership.identity.email_address)
           end
 
           new_user = if new_identity == @admin.identity

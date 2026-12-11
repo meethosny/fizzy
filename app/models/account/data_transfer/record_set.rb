@@ -1,6 +1,7 @@
 class Account::DataTransfer::RecordSet
   class IntegrityError < StandardError; end
   class ConflictError < IntegrityError; end
+  class DisallowedEmailDomainError < IntegrityError; end
 
   # Values a real export can't produce. Named rather than rescuing StatementInvalid,
   # which a failover raises too, and those imports should retry.

@@ -22,6 +22,8 @@
         <div>The account you’re trying to import already exists. Make sure you’re importing a <%= Fizzy.saas? ? "self-hosted" : "fizzy.do" %> account.</div>
       <% elsif @import.failed_due_to_invalid_export? %>
         <div>The .zip file you uploaded doesn’t look like a Fizzy account export.</div>
+      <% elsif @import.failed_due_to_disallowed_email_domain? %>
+        <div>Some people in the export have email addresses this Fizzy doesn’t allow. <%= Identity.email_domain_restriction_message %></div>
       <% else %>
         <div>This may be due to corrupted export data or a conflict with existing data. Please try again with a fresh export.</div>
       <% end %>

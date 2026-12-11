@@ -32,6 +32,7 @@ class Account::DataTransfer::UserRecordSet < Account::DataTransfer::RecordSet
         user_data = load(file)
         email_address = user_data.delete("email_address")
 
+        ensure_email_address_is_allowed(file, email_address)
         identity = Identity.find_or_create_by!(email_address: email_address) if email_address.present?
 
         user_data.slice(*ATTRIBUTES).merge(
@@ -56,6 +57,15 @@ class Account::DataTransfer::UserRecordSet < Account::DataTransfer::RecordSet
 
       unless (ATTRIBUTES - data.keys).empty?
         raise IntegrityError, "#{file_path} is missing required fields"
+      end
+
+      ensure_email_address_is_allowed(file_path, data["email_address"])
+    end
+
+    # Reusing an existing identity skips Identity's create-time domain check, so admission is checked here.
+    def ensure_email_address_is_allowed(file_path, email_address)
+      if email_address.present? && !Identity.allows_email_address?(email_address)
+        raise DisallowedEmailDomainError, "#{file_path} has an email address outside the allowed domains"
       end
     end
 end

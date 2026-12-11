@@ -13,7 +13,7 @@ class Account::Import < ApplicationRecord
   has_one_attached :file, dependent: :purge_later
 
   enum :status, %w[ pending processing completed failed ].index_by(&:itself), default: :pending
-  enum :failure_reason, %w[ conflict invalid_export insufficient_storage_space ].index_by(&:itself), prefix: :failed_due_to, scopes: false
+  enum :failure_reason, %w[ conflict invalid_export insufficient_storage_space disallowed_email_domain ].index_by(&:itself), prefix: :failed_due_to, scopes: false
 
   scope :expired, -> { where(completed_at: ...24.hours.ago).or(where(status: :failed, created_at: ...7.days.ago)) }
 
@@ -36,6 +36,9 @@ class Account::Import < ApplicationRecord
     end
   rescue Account::DataTransfer::RecordSet::ConflictError => e
     mark_as_failed(:conflict)
+    raise e
+  rescue Account::DataTransfer::RecordSet::DisallowedEmailDomainError => e
+    mark_as_failed(:disallowed_email_domain)
     raise e
   rescue Account::DataTransfer::RecordSet::IntegrityError, ZipFile::InvalidFileError => e
     mark_as_failed(:invalid_export)
@@ -68,6 +71,9 @@ class Account::Import < ApplicationRecord
     mark_completed
   rescue Account::DataTransfer::RecordSet::ConflictError => e
     mark_as_failed(:conflict)
+    raise e
+  rescue Account::DataTransfer::RecordSet::DisallowedEmailDomainError => e
+    mark_as_failed(:disallowed_email_domain)
     raise e
   rescue Account::DataTransfer::RecordSet::IntegrityError, ZipFile::InvalidFileError => e
     mark_as_failed(:invalid_export)
