@@ -35,6 +35,7 @@ env:
     MAILER_FROM_ADDRESS: fizzy@updates.meriin.com
     SMTP_ADDRESS: smtp.resend.com
     MULTI_TENANT: false # Set to true to allow multiple accounts to sign up
+    ALLOWED_EMAIL_DOMAINS: meriin.com # Comma-separated; only these email domains can join through the join link
     SOLID_QUEUE_IN_PUMA: true # Run background jobs in the app container
 
 

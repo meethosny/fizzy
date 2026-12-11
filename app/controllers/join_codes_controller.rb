@@ -4,6 +4,7 @@ class JoinCodesController < ApplicationController
 
   before_action :set_join_code
   before_action :ensure_join_code_is_valid
+  before_action :ensure_email_address_is_allowed, only: :create
   before_action :set_identity, only: :create
 
   layout "public"
@@ -38,6 +39,13 @@ class JoinCodesController < ApplicationController
         else
           @identity.save!
         end
+      end
+    end
+
+    def ensure_email_address_is_allowed
+      unless Account::JoinCode.allows_email_address?(params.expect(:email_address))
+        domains = Account::JoinCode.allowed_email_domains.map { |domain| "@#{domain}" }
+        redirect_to join_path(code: @join_code.code), alert: "Only #{domains.to_sentence(two_words_connector: " or ", last_word_connector: ", or ")} email addresses can join."
       end
     end
 
