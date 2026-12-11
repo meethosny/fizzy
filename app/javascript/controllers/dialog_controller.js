@@ -64,9 +64,10 @@ export default class extends Controller {
     }
   }
 
-  // Only lazy frames: setting loading again on a frame that is already loading cancels and restarts its request.
+  // Loads frames that are neither loaded nor loading, which retries a failed load. Setting loading on a busy
+  // frame would cancel its request and send it again.
   loadLazyFrames() {
-    Array.from(this.dialogTarget.querySelectorAll("turbo-frame[loading=lazy]")).forEach(frame => { frame.loading = "eager" })
+    Array.from(this.dialogTarget.querySelectorAll("turbo-frame[src]:not([complete]):not([busy])")).forEach(frame => { frame.loading = "eager" })
   }
 
   captureKey(event) {
