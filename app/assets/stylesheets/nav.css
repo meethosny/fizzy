@@ -75,6 +75,7 @@
     margin-inline: auto;
     max-block-size: calc(100dvh - var(--block-space) - var(--footer-height));
     overflow: hidden;
+    padding-block-end: calc(var(--panel-padding) - var(--nav-section-gap)); /* the scroll container's end padding adds the rest */
     scrollbar-gutter: stable both-edges;
     transform-origin: top center;
     translate: 0;
@@ -108,6 +109,11 @@
     &[open] {
       padding-block-end: 0.4rem;
     }
+  }
+
+  /* The last shown section ends the menu, so the panel's padding spaces it */
+  .nav__section[open]:not(:has(~ .nav__section:not(.nav__section--secret:not([data-is-filtering])))) {
+    padding-block-end: 0;
   }
 
   .nav__section--secret:not([data-is-filtering]) {
