@@ -18,7 +18,7 @@ class WebPush::Notification
 
   private
     def vapid_identification
-      { subject: "mailto:support@fizzy.do" }.merge \
+      { subject: "mailto:#{Fizzy.support_email_address}" }.merge \
         Rails.configuration.x.vapid.symbolize_keys
     end
 

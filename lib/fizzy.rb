@@ -9,6 +9,12 @@ module Fizzy
       @db_adapter ||= DbAdapter.new ENV.fetch("DATABASE_ADAPTER", saas? ? "mysql" : "sqlite")
     end
 
+    # Where help links, emails and push services reach this instance's people (the vendor's address
+    # cannot help with a self-hosted instance).
+    def support_email_address
+      "hello@meriin.com"
+    end
+
     def configure_bundle
       if saas?
         ENV["BUNDLE_GEMFILE"] = "Gemfile.saas"

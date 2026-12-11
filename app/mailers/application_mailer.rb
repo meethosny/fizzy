@@ -1,5 +1,5 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: ENV.fetch("MAILER_FROM_ADDRESS", "Fizzy <support@fizzy.do>")
+  default from: ENV.fetch("MAILER_FROM_ADDRESS", "Fizzy <#{Fizzy.support_email_address}>")
 
   layout "mailer"
   append_view_path Rails.root.join("app/views/mailers")

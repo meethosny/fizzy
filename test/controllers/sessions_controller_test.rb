@@ -16,6 +16,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_match "designed, built, and backed by", response.body
     assert_no_match "support@fizzy.do", response.body
+    assert_match "mailto:#{Fizzy.support_email_address}", response.body
   end
 
   test "new redirects authenticated users" do

@@ -2,4 +2,4 @@
 
 <p><%= link_to "Go to your account", landing_url(script_name: @account.slug) %></p>
 
-
+<p class="footer">Need help? <%= mail_to Fizzy.support_email_address, "Send us an email" %>.</p>

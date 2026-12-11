@@ -24,10 +24,10 @@ class AccountMailerTest < ActionMailer::TestCase
     assert_match @account.name, email.body.encoded
   end
 
-  test "cancellation points to the instance's administrator, not the vendor's support" do
+  test "cancellation includes this instance's support email, not the vendor's" do
     email = AccountMailer.cancellation(@cancellation)
 
-    assert_match "ask your Fizzy administrator", email.body.encoded
+    assert_match Fizzy.support_email_address, email.body.encoded
     assert_no_match "support@fizzy.do", email.body.encoded
   end
 
