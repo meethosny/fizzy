@@ -77,6 +77,16 @@ class User::EmailAddressChangeableTest < ActiveSupport::TestCase
     assert_not outside_identity.users.exists?(id: @user.id)
   end
 
+  test "change_email_address_using_token accepts an address inside the allowed domains" do
+    token = @user.send(:generate_email_address_change_token, to: @new_email)
+
+    with_allowed_email_domains("example.com") do
+      assert @user.change_email_address_using_token(token)
+    end
+
+    assert_equal @new_email, @user.reload.identity.email_address
+  end
+
   test "change_email_address_using_token with invalid token" do
     assert_not @user.change_email_address_using_token("invalid_token")
     assert_equal @old_email, @user.reload.identity.email_address

@@ -406,6 +406,7 @@ class Account::ImportTest < ActiveSupport::TestCase
   end
 
   test "import under an email domain allowlist keeps people who have no identity" do
+    system_user_id = users(:system).id
     import, export_tempfile = import_of_exported_37s_account
 
     with_allowed_email_domains("37signals.com") do
@@ -414,7 +415,7 @@ class Account::ImportTest < ActiveSupport::TestCase
     end
 
     assert import.completed?
-    assert import.account.users.where(role: :system, identity: nil).exists?
+    assert import.account.users.exists?(id: system_user_id, identity: nil)
   ensure
     export_tempfile&.close
     export_tempfile&.unlink
