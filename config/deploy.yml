@@ -8,16 +8,18 @@ image: fizzy
 # Where to deploy fizzy
 servers:
   web:
-    - fizzy.example.com  # Set your server name here
+    - manage.meriin.com
 
 # How you connect to your server
 ssh:
-  user: root  # If you use a different username to SSH to your server, specify it here
+  user: root
+  keys: [ "~/.ssh/fizzy-meriin" ]
+  keys_only: true
 
 # Automatic SSL
 proxy:
   ssl: true                # Set this to false if you *don't* want SSL
-  host: fizzy.example.com  # Set your server name here to use automatic SSL
+  host: manage.meriin.com
 
 # Your application configuration (secrets come from .kamal/secrets).
 env:
@@ -27,10 +29,11 @@ env:
     - VAPID_PRIVATE_KEY
     - SMTP_USERNAME
     - SMTP_PASSWORD
+    - OAUTH_TOKEN_PEPPER
   clear:
-    BASE_URL: https://fizzy.example.com # The public URL of your Fizzy instance
-    MAILER_FROM_ADDRESS: support@example.com # The email "from" address that Fizzy sends email from
-    SMTP_ADDRESS: mail.example.com # The SMTP server you'll use to send email
+    BASE_URL: https://manage.meriin.com
+    MAILER_FROM_ADDRESS: fizzy@updates.meriin.com
+    SMTP_ADDRESS: smtp.resend.com
     MULTI_TENANT: false # Set to true to allow multiple accounts to sign up
     SOLID_QUEUE_IN_PUMA: true # Run background jobs in the app container
 
