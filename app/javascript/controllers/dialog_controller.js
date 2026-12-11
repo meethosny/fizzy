@@ -64,14 +64,20 @@ export default class extends Controller {
     }
   }
 
-  // Loads frames that are neither loaded nor loading, which retries a failed load. Setting loading on a busy
-  // frame would cancel its request and send it again.
   loadLazyFrames() {
-    Array.from(this.dialogTarget.querySelectorAll("turbo-frame[src]:not([complete]):not([busy])")).forEach(frame => { frame.loading = "eager" })
+    Array.from(this.dialogTarget.querySelectorAll("turbo-frame[src]:not([complete])")).forEach(frame => this.#loadFrame(frame))
   }
 
   captureKey(event) {
     if (event.key !== "Escape") { event.stopPropagation() }
+  }
+
+  // Setting loading on a frame mid-load cancels its request and sends it again, so wait for the current load
+  // and only start one if it failed and no other started meanwhile.
+  async #loadFrame(frame) {
+    const loaded = frame.loaded
+    await loaded
+    if (frame.loaded === loaded && !frame.hasAttribute("complete")) frame.loading = "eager"
   }
 
   #setupFocus() {

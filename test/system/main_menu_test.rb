@@ -19,6 +19,28 @@ class MainMenuTest < ApplicationSystemTestCase
     assert_selector "dialog.nav__menu [aria-selected=true]"
   end
 
+  test "hovering the menu while its response renders does not request it again" do
+    sign_in_as(users(:kevin))
+    visit board_url(boards(:writebook))
+    assert_selector "turbo-frame#my_menu[complete]", visible: :all
+
+    # Turbo clears busy before it renders the response, so hover lands between the two
+    page.execute_script <<~JS
+      window.menuRequests = 0
+      document.addEventListener("turbo:before-fetch-request", event => {
+        if (event.detail.url.pathname.endsWith("/my/menu")) window.menuRequests++
+      })
+      const frame = document.getElementById("my_menu")
+      frame.addEventListener("turbo:before-fetch-response", () => {
+        setTimeout(() => document.querySelector("nav.nav").dispatchEvent(new Event("mouseenter")))
+      }, { once: true })
+      frame.reload()
+    JS
+
+    assert_selector "turbo-frame#my_menu[complete]", visible: :all
+    assert_equal 1, page.evaluate_script("window.menuRequests")
+  end
+
   test "opening the menu retries a load that did not complete" do
     sign_in_as(users(:kevin))
     visit board_url(boards(:writebook))
