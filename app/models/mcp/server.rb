@@ -15,7 +15,7 @@ class Mcp::Server
 
   def self.tools
     @tools ||= [ Mcp::Tools::Accounts, Mcp::Tools::Boards, Mcp::Tools::Columns, Mcp::Tools::Cards,
-      Mcp::Tools::Comments, Mcp::Tools::Steps, Mcp::Tools::PeopleAndTags, Mcp::Tools::Activity ].flat_map(&:tools)
+      Mcp::Tools::Comments, Mcp::Tools::Steps, Mcp::Tools::PeopleAndTags, Mcp::Tools::Activity, Mcp::Tools::Time ].flat_map(&:tools)
   end
 
   class Toolset

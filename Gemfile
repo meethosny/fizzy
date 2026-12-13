@@ -29,6 +29,7 @@ gem "tzinfo-data" # Bundled zone data; the base image's tzdata package lags IANA
 # Features
 gem "rails-active_search", "~> 0.1.0"
 gem "bcrypt", "~> 3.1.22"
+gem "csv", require: false
 gem "geared_pagination", "~> 1.2"
 gem "rqrcode"
 gem "rouge"

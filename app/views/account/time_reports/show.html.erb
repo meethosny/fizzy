@@ -1,0 +1,58 @@
+<% @page_title = "Monthly time report" %>
+<% turbo_exempts_page_from_cache %>
+
+<section class="time-report panel center shadow">
+  <h1><%= @page_title %> · <bdi><%= Current.account.name %></bdi></h1>
+  <p>All times in Cairo. Entries count in the month they started.</p>
+  <div class="timer-controls">
+    <%= form_with url: account_time_report_path, method: :get, class: "timer-controls" do |form| %>
+      <%= form.month_field :month, value: @month, required: true, aria: { label: "Month" }, class: "input" %>
+      <%= form.submit "Show", class: "btn" %>
+    <% end %>
+    <%= link_to "Download CSV", account_time_report_path(month: @month, format: :csv), class: "btn btn--link", data: { turbo: false } %>
+  </div>
+
+  <p class="margin-block">
+    <strong><%= Account::TimeReport.duration(@report.total_seconds) %> total</strong> ·
+    <%= @report.completed.count(&:auto_paused?) %> flagged ·
+    <%= @report.entries.count(&:running?) %> still running (excluded)
+  </p>
+
+  <% if @report.completed.empty? %>
+    <p>No completed entries this month.</p>
+  <% else %>
+    <h2 class="divider">By person</h2>
+    <% @report.by_person.each do |person, seconds| %>
+      <p><bdi><%= person.name %></bdi> · <%= Account::TimeReport.duration(seconds) %></p>
+    <% end %>
+
+    <h2 class="divider">By card</h2>
+    <% @report.by_card.each do |card, seconds| %>
+      <p><bdi><%= @report.title(card, numbered: true) %></bdi> · <%= Account::TimeReport.duration(seconds) %></p>
+    <% end %>
+
+    <h2 class="divider">Entries</h2>
+    <div class="time-report__rows">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Board</th><th>Card</th><th>Person</th><th>Start</th><th>End</th><th>Duration</th><th>Review</th></tr>
+        </thead>
+        <tbody>
+          <% @report.completed.each do |entry| %>
+            <% start = entry.started_at.in_time_zone(Account::TimeReport::CAIRO) %>
+            <tr>
+              <td><%= start.to_date.iso8601 %></td>
+              <td><bdi><%= entry.card.board.name %></bdi></td>
+              <td><%= link_to @report.title(entry.card, numbered: true), card_time_entries_path(entry.card), class: "txt-link", dir: "auto" %></td>
+              <td><bdi><%= entry.user.name %></bdi></td>
+              <td><%= start.strftime("%T") %></td>
+              <td><%= entry.ended_at.in_time_zone(Account::TimeReport::CAIRO).strftime("%F %T") %></td>
+              <td><%= Account::TimeReport.duration(entry.seconds) %></td>
+              <td><%= tag.strong "Flagged", class: "txt-negative" if entry.auto_paused? %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

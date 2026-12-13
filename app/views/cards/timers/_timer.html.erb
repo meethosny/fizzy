@@ -1,0 +1,31 @@
+<%= turbo_frame_tag card, :timer, class: "card-timer", src: local_assigns[:src], loading: :lazy, refresh: :morph,
+      data: timer_frame_data do %>
+  <% entries = card.time_entries.preload(:user).to_a %>
+  <% mine = entries.select { |entry| entry.user_id == Current.user.id } %>
+  <% state = TimeEntry.state(mine) %>
+
+  <div class="timer-controls">
+    <span>Total <strong><%= time_duration(entries.sum(&:seconds)) %></strong></span>
+    <span>You <strong><%= time_duration(mine.sum(&:seconds)) %></strong></span>
+    <%= state.to_s.capitalize unless state == :idle %>
+
+    <% if state == :running %>
+      <%= render "cards/timers/button", label: "Pause", symbol: "Ⅱ", path: card_timer_pause_path(card) %>
+    <% elsif card.active? %>
+      <%= render "cards/timers/button", label: state == :finished ? "Start again" : "Start", symbol: "▶", path: card_timer_path(card) %>
+    <% end %>
+    <% if state.in?([ :running, :paused ]) %>
+      <%= render "cards/timers/button", label: "Stop", symbol: "■", path: card_timer_stop_path(card) %>
+    <% end %>
+  </div>
+
+  <% if Current.user.admin? %>
+    <%= link_to "Manage entries", card_time_entries_path(card), data: { turbo_frame: "_top" }, class: "txt-link" %>
+    <% entries.group_by(&:user).each do |person, times| %>
+      <div>
+        <bdi><%= person.name %></bdi> · <%= time_duration(times.sum(&:seconds)) %> · <%= TimeEntry.state(times).to_s.capitalize %>
+        <%= tag.strong "Flagged", class: "txt-negative" if times.any?(&:auto_paused?) %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

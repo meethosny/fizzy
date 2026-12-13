@@ -33,4 +33,12 @@ module User::Role
   def can_administer_card?(card)
     admin? || card.creator == self
   end
+
+  def can_delete_card?(card)
+    admin? || (can_administer_card?(card) && !card.time_entries.exists?)
+  end
+
+  def can_delete_board?(board)
+    admin? || (can_administer_board?(board) && !board.time_entries.exists?)
+  end
 end

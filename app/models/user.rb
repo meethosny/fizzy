@@ -1,6 +1,6 @@
 class User < ApplicationRecord
   include Accessor, Assignee, Attachable, Avatar, Configurable, EmailAddressChangeable,
-    Mentionable, Named, Notifiable, Role, Searcher, Watcher
+    Mentionable, Named, Notifiable, Role, Searcher, Timing, Watcher
   include Timelined # Depends on Accessor
 
   belongs_to :account
@@ -18,6 +18,8 @@ class User < ApplicationRecord
 
   def deactivate
     transaction do
+      identity&.lock!
+      time_entries.running.each(&:end_timer)
       accesses.destroy_all
       update! active: false, identity: nil
       close_remote_connections

@@ -414,6 +414,21 @@ class BoardsControllerTest < ActionDispatch::IntegrationTest
     assert first_board["creator"]["email_address"].present?
   end
 
+  test "timed boards warn admins and remain editable but not deletable by member creators" do
+    board = boards(:writebook)
+    get edit_board_path(board)
+    assert_select "dialog p", text: "This board has 0h 45m recorded."
+
+    logout_and_sign_in_as :david
+    get edit_board_path(board)
+    assert_select "button", text: /Delete this board/, count: 0
+    patch board_path(board), params: { board: { name: "Still editable" } }
+    assert_redirected_to edit_board_path(board)
+    delete board_path(board)
+    assert_response :forbidden
+    assert_equal 1, board.time_entries.count
+  end
+
   private
     def next_page_from_link_header(link_header)
       url = link_header&.match(/<([^>]+)>;\s*rel="next"/)&.captures&.first

@@ -1,0 +1,25 @@
+<% turbo_exempts_page_from_cache %>
+<% @page_title = "Time entries" %>
+
+<section class="panel panel--wide center shadow">
+  <h1><%= link_to @card.title, @card, dir: "auto", class: "txt-link" %></h1>
+  <h2>Time entries · <%= time_duration(@entries.sum(&:seconds)) %></h2>
+  <p>All times in <%= Time.zone.name %></p>
+  <%= link_to "Add entry", new_card_time_entry_path(@card), class: "btn btn--link" %>
+
+  <% @entries.each do |entry| %>
+    <div class="margin-block">
+      <strong><bdi><%= entry.user.name %></bdi></strong>
+      <%= tag.strong "Flagged", class: "txt-negative" if entry.auto_paused? %>
+      <p><%= entry.started_at.strftime("%F %T") %> – <%= entry.ended_at&.strftime("%F %T") || "Running" %> · <%= time_duration(entry.seconds) %></p>
+      <% if entry.editor %>
+        <p class="txt-small">Edited by <bdi><%= entry.editor.name %></bdi> at <%= entry.edited_at.strftime("%F %T") %></p>
+      <% end %>
+      <div class="flex gap-half justify-center">
+        <%= link_to "Edit", edit_card_time_entry_path(@card, entry), class: "btn" %>
+        <%= button_to "Delete", card_time_entry_path(@card, entry), method: :delete, class: "btn txt-negative",
+              form: { data: { turbo_confirm: "Delete this time entry?" } } %>
+      </div>
+    </div>
+  <% end %>
+</section>

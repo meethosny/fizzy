@@ -7,6 +7,9 @@ production: &production
     schedule: every 30 minutes
 
   # Application cleanup
+  pause_overdue_timers:
+    command: "TimeEntry.pause_all_overdue"
+    schedule: every 5 minutes
   auto_postpone_all_due:
     command: "Card.auto_postpone_all_due"
     schedule: every hour at minute 50

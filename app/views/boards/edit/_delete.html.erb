@@ -5,6 +5,9 @@
   </button>
   <dialog class="dialog panel fill-white shadow gap flex-column" style="--panel-size: 40ch" data-dialog-target="dialog">
     <h3 class="txt-large txt-bold">Delete this board?</h3>
+    <% if board.time_entries.any? %>
+      <p>This board has <%= time_duration(board.time_entries.sum(&:seconds)) %> recorded.</p>
+    <% end %>
     <p class="txt-medium margin-block-half">Are you sure you want to permanently delete this board and all the cards on it? This can't be undone.</p>
     <div class="flex gap-half justify-center margin-block-start">
       <button type="button" class="btn" data-action="dialog#close">Cancel</button>

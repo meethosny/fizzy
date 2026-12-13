@@ -101,4 +101,13 @@ class UserTest < ActiveSupport::TestCase
     user.verify
     assert_equal original_time.to_i, user.reload.verified_at.to_i
   end
+
+  test "deactivation pauses the user's timer without removing their time" do
+    user = users(:jz)
+    entry = cards(:logo).start_timer(user)
+    user.deactivate
+    assert_equal user, entry.reload.user
+    assert_not entry.running?
+    assert_not entry.stopped?
+  end
 end

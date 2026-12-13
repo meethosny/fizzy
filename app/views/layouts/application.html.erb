@@ -28,6 +28,12 @@
     <footer id="footer" class="hide-on-native">
       <%= yield :footer %>
 
+      <% if Current.user %>
+        <%= turbo_stream_from Current.identity, :timer %>
+        <%= turbo_frame_tag "my_timer", src: my_timer_path, loading: :lazy,
+              data: timer_frame_data %>
+      <% end %>
+
       <% if Current.user && !@hide_footer_frames %>
         <div id="footer_frames" data-turbo-permanent="true">
           <%= render "bar/bar" %>

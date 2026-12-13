@@ -15,6 +15,7 @@ class Mcp::ApiDispatcher
     comments: [ :get, "/cards/%{number}/comments", %i[ page ] ],
     users: [ :get, "/users", %i[ page ] ],
     tags: [ :get, "/tags", %i[ page ] ],
+    time_entries: [ :get, "/account/time_entries", %i[ page from to user_id board_id ] ],
     activities: [ :get, "/activities", %i[ page board_ids creator_ids ] ],
 
     create_board: [ :post, "/boards", %i[ name auto_postpone_period_in_days ], :board ],

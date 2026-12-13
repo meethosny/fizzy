@@ -59,4 +59,13 @@ class Card::CloseableTest < ActiveSupport::TestCase
     assert card.closed?
     assert_nil card.reload.not_now
   end
+
+  test "closing pauses every timer and reopening leaves everyone paused" do
+    card = cards(:logo)
+    people = users(:david, :kevin)
+    people.each { |user| card.start_timer(user) }
+    card.close
+    card.reopen
+    people.each { |user| assert_equal :paused, card.timer_state(user) }
+  end
 end

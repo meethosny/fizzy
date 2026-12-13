@@ -50,7 +50,10 @@ class Account::DataTransfer::Manifest
           ::Card::NotNow,
           ::Card::ActivitySpike,
           ::Watch,
-          ::Pin,
+          ::Pin
+        ),
+        Account::DataTransfer::TimeEntryRecordSet.new(account),
+        *record_sets_for(
           ::Reaction,
           ::Mention,
           ::Filter,

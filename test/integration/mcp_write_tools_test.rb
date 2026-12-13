@@ -18,7 +18,7 @@ class McpWriteToolsTest < ActionDispatch::IntegrationTest
 
   test "only the planned tools are exposed and each has both hints" do
     tools = rpc("tools/list").fetch("tools")
-    reads = %w[ list_accounts list_boards get_board list_columns search_cards get_card list_comments list_people_and_tags read_activity ]
+    reads = %w[ list_accounts list_boards get_board list_columns search_cards get_card list_comments list_people_and_tags read_activity read_time ]
     writes = %w[ create_card update_card move_card set_card_status add_assignees add_tags create_comment update_comment
       create_step update_step create_board update_board create_column update_column ]
     destructive = %w[ delete_card delete_comment delete_step delete_column delete_board remove_assignees remove_tags change_board_access ]

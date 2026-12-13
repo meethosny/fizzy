@@ -1,0 +1,3 @@
+<%= turbo_frame_tag "my_timer" do %>
+  <%= render "my/timers/running", entry: Current.user.running_timer %>
+<% end %>

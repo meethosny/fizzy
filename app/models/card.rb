@@ -1,7 +1,7 @@
 class Card < ApplicationRecord
   include Accessible, Assignable, Attachments, Broadcastable, Closeable, Colored, Commentable,
     Entropic, Eventable, Exportable, Golden, Mentions, Multistep, Pinnable, Postponable, Promptable,
-    Readable, Stallable, Statuses, Storage::Tracked, Taggable, Triageable, Watchable
+    Readable, Stallable, Statuses, Storage::Tracked, Taggable, Timeable, Triageable, Watchable
 
   belongs_to :account, default: -> { board.account }
   belongs_to :board

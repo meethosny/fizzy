@@ -32,6 +32,7 @@ class Account::ImportTest < ActiveSupport::TestCase
     exporter = users(:david)
     identity = exporter.identity
 
+    running = cards(:logo).time_entries.create!(user: exporter, started_at: 9.hours.ago)
     source_account_digest = account_digest(source_account)
     source_user_settings = user_settings_digest(source_account)
 
@@ -57,6 +58,11 @@ class Account::ImportTest < ActiveSupport::TestCase
     import.process
     assert import.completed?
 
+    restored = TimeEntry.find(running.id)
+    assert_equal 28800, restored.seconds
+    assert restored.auto_paused?
+    assert_not restored.running?
+    assert_equal 2700, TimeEntry.find(time_entries(:shipping).id).seconds
     assert_equal source_account_digest, account_digest(target_account)
     assert_equal source_user_settings, user_settings_digest(target_account).slice(*source_user_settings.keys)
     assert_empty users_without_settings(target_account)
@@ -517,6 +523,12 @@ class Account::ImportTest < ActiveSupport::TestCase
     assert_equal 750_000 * 1024, import.send(:available_storage_space, "/tmp")
   end
 
+  test "import rejects a running entry before insertion" do
+    set = Account::DataTransfer::TimeEntryRecordSet.new(Current.account)
+    zip = stub(glob: [ "entry.json" ], read: { ended_at: nil }.to_json, size: 20)
+    assert_raises(Account::DataTransfer::RecordSet::IntegrityError) { set.import(from: zip) }
+  end
+
   private
     def import_of_exported_37s_account
       source_account = accounts("37s")
@@ -577,6 +589,7 @@ class Account::ImportTest < ActiveSupport::TestCase
         board_count: Board.where(account: account).count,
         column_count: Column.where(account: account).count,
         column_colors: Column.where(account: account).order(:id).pluck(:color),
+        time_entry_count: TimeEntry.where(account: account).count,
         card_count: Card.where(account: account).count,
         comment_count: Comment.where(account: account).count,
         tag_count: Tag.where(account: account).count,

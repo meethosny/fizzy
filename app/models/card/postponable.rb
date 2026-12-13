@@ -34,6 +34,7 @@ module Card::Postponable
       reopen
       activity_spike&.destroy
       create_not_now!(user: user) unless postponed?
+      time_entries.running.each(&:end_timer)
       track_event event_name, creator: user
     end
   end

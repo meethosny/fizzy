@@ -1,0 +1,62 @@
+@layer components {
+  .card-timer {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: -1;
+    min-block-size: 1px;
+    text-align: center;
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+    padding: var(--block-space-half);
+  }
+
+  #my_timer {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--footer-height) + env(safe-area-inset-bottom) + 0.5rem);
+    margin-inline: auto;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    min-block-size: 1px;
+    min-inline-size: 1px;
+    z-index: var(--z-bar);
+  }
+
+  .running-timer {
+    background: var(--color-canvas);
+    border-radius: 2rem;
+    padding: 0.3rem 0.6rem;
+    font-size: var(--text-small);
+  }
+
+  .time-report {
+    --panel-size: 76rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .time-report__rows {
+    overflow-x: auto;
+
+    table {
+      inline-size: 100%;
+      text-align: start;
+    }
+
+    :is(th, td) {
+      padding: 0.5em;
+      border-block-end: 1px solid var(--color-ink-lighter);
+      min-inline-size: 10ch;
+    }
+  }
+
+  .timer-controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--inline-space-half);
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+}

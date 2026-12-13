@@ -31,6 +31,8 @@ Rails.application.routes.draw do
     resource :entropy
     resource :join_code
     resource :settings
+    resource :time_report, only: :show
+    resources :time_entries, only: :index
     resources :exports, only: [ :create, :show ]
     resources :imports, only: [ :new, :create, :show ]
   end
@@ -117,6 +119,11 @@ Rails.application.routes.draw do
       resource :image
       resource :not_now
       resource :pin
+      resources :time_entries, except: :show
+      resource :timer, only: %i[ show create ] do
+        resource :pause, only: :create, module: :timers
+        resource :stop, only: :create, module: :timers
+      end
       resource :publish
       resource :reading
       resource :triage
@@ -221,6 +228,10 @@ Rails.application.routes.draw do
     resources :connected_apps, only: %i[ index destroy ]
     resources :passkeys, except: %i[ show new ]
     resources :pins
+    resource :timer, only: :show do
+      resource :pause, only: :create, module: :timers
+      resource :stop, only: :create, module: :timers
+    end
     resource :timezone
     resource :menu
   end

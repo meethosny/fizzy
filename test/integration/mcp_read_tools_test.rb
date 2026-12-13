@@ -114,6 +114,37 @@ class McpReadToolsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only owners read time, with range totals repeated on every page and optional filters" do
+    filters = { account: @account, from: "2026-03-01", to: "2026-04-30" }
+    assert_match(/permission denied/i, error("read_time", **filters))
+    users(:david).update!(role: :owner)
+    start = Time.utc(2026, 3, 31, 21, 55)
+    17.times do |i|
+      cards(:logo).time_entries.create!(user: users(:jz), started_at: start + i.minutes, ended_at: start + i.minutes + 40)
+    end
+    cards(:text).time_entries.create!(user: users(:kevin), started_at: start, ended_at: start + 100)
+
+    first = tool("read_time", **filters)
+    second = tool("read_time", **filters, cursor: first.fetch("cursor"))
+    assert_equal 15, first["entries"].size
+    assert_equal 3, second["entries"].size
+    assert_equal 780, first.dig("totals", "seconds")
+    assert_equal first["totals"], second["totals"]
+    assert_equal 680, tool("read_time", **filters, user_id: users(:jz).id).dig("totals", "seconds")
+    assert_empty tool("read_time", **filters, board_id: boards(:private).id)["entries"]
+  end
+
+  test "owner card actions still pause timers and cascade deletes without writing time directly" do
+    users(:david).update!(role: :owner)
+    @grant = identities(:david).access_tokens.create!(oauth_client: oauth_clients(:recognized_mcp), audience: Mcp::Server::RESOURCE, permission: :write)
+    card = cards(:logo)
+    entry = card.start_timer(users(:jz))
+    tool "set_card_status", account: @account, number: card.number, status: "done"
+    assert_equal :paused, card.timer_state(users(:jz))
+    tool "delete_card", account: @account, number: card.number
+    assert_not TimeEntry.exists?(entry.id)
+  end
+
   private
     def tool(name, **arguments)
       result = call_tool(name, arguments)

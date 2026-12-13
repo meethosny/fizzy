@@ -1,0 +1,23 @@
+<% turbo_exempts_page_from_cache %>
+<section class="panel center shadow">
+  <h1><%= @page_title %></h1>
+  <p>All times in <%= Time.zone.name %></p>
+  <%= form_with model: [ @card, @entry ], class: "flex flex-column gap" do |form| %>
+    <% @entry.errors.full_messages.each do |message| %>
+      <p class="txt-negative" role="alert"><%= message %></p>
+    <% end %>
+
+    <% if @entry.new_record? %>
+      <%= form.label :user_id, "Person" %>
+      <%= form.collection_select :user_id, @board.users.alphabetically, :id, :name, { prompt: "Choose a person" }, required: true, class: "input" %>
+    <% else %>
+      <strong><bdi><%= @entry.user.name %></bdi></strong>
+    <% end %>
+    <%= form.label :started_at, "Start" %>
+    <%= form.datetime_local_field :started_at, required: true, step: 1, class: "input" %>
+    <%= form.label :ended_at, "End" %>
+    <%= form.datetime_local_field :ended_at, required: true, step: 1, class: "input" %>
+    <%= form.submit "Save entry", class: "btn btn--link" %>
+    <%= link_to "Cancel", card_time_entries_path(@card), class: "txt-link" %>
+  <% end %>
+</section>

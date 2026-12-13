@@ -57,4 +57,18 @@ class Card::PostponableTest < ActiveSupport::TestCase
     assert_includes Card.active, text
     assert_not_includes Card.active, logo
   end
+
+  test "manual and automatic postponement pause timers but recent work delays postponement" do
+    card = cards(:logo)
+    card.start_timer(Current.user)
+    card.postpone
+    assert_equal :paused, card.timer_state(Current.user)
+    card.resume
+    card.start_timer(Current.user)
+    Card.auto_postpone_all_due
+    assert_equal :running, card.timer_state(Current.user)
+    card.update!(last_active_at: 1.day.ago - card.auto_postpone_period)
+    Card.auto_postpone_all_due
+    assert_equal :paused, card.timer_state(Current.user)
+  end
 end

@@ -372,4 +372,24 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_not Card.exists?(card.id)
   end
+
+  test "timed cards warn admins and cannot be deleted by a member creator" do
+    card = cards(:logo)
+    card.time_entries.create!(user: users(:jz), started_at: 130.minutes.ago, ended_at: Time.current)
+    get card_path(card)
+    assert_select "dialog p", text: "This card has 2h 10m recorded."
+
+    logout_and_sign_in_as :david
+    get card_path(card)
+    assert_select "button", text: /Delete this card/, count: 0
+    delete card_path(card)
+    assert_response :forbidden
+
+    sign_out
+    token = identities(:david).access_tokens.create!(permission: :write, description: "Test")
+    delete card_path(card), as: :json, headers: { "Authorization" => "Bearer #{token.raw_token}" }
+    assert_response :forbidden
+    assert_empty response.body
+    assert_equal 1, card.time_entries.count
+  end
 end

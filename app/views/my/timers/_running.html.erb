@@ -1,0 +1,13 @@
+<% if entry %>
+  <% slug = entry.account.slug %>
+  <div class="running-timer timer-controls shadow">
+    <% if entry.user.boards.exists?(id: entry.card.board_id) %>
+      <%= link_to "##{entry.card.number}", card_path(entry.card, script_name: slug), data: { turbo_frame: "_top" } %>
+    <% else %>
+      #<%= entry.card.number %>
+    <% end %>
+    <time data-elapsed-time-target="clock" datetime="<%= entry.started_at.iso8601 %>"><%= time_duration(entry.seconds) %></time>
+    <%= button_to "Pause", my_timer_pause_path(script_name: slug), params: { entry_id: entry.id }, class: "btn" %>
+    <%= button_to "Stop", my_timer_stop_path(script_name: slug), params: { entry_id: entry.id }, class: "btn" %>
+  </div>
+<% end %>

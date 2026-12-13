@@ -13,3 +13,6 @@
 </div>
 
 <%= render "cards/container/closure", card: card %>
+
+<%= turbo_frame_tag card, :timer, class: "card-timer", src: card_timer_path(card), refresh: :morph,
+      data: timer_frame_data %>

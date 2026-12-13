@@ -1,0 +1,8 @@
+shipping:
+  id: <%= ActiveRecord::FixtureSet.identify("shipping_time", :uuid) %>
+  account: 37s_uuid
+  card: shipping_uuid
+  user: kevin_uuid
+  started_at: 2025-01-01 09:00:00
+  ended_at: 2025-01-01 09:45:00
+  stopped: true

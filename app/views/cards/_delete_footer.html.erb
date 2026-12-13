@@ -1,0 +1,8 @@
+<div id="<%= dom_id(card, :delete_footer) %>">
+  <% if Current.user.can_delete_card?(card) %>
+    <footer class="delete-card txt-align-center full-width flex flex-column margin-block-start-double">
+      <hr class="separator--horizontal full-width margin-block" style="--border-color: var(--color-ink-lighter)">
+      <%= render "cards/delete", card: card %>
+    </footer>
+  <% end %>
+</div>

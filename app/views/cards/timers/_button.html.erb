@@ -1,0 +1,5 @@
+<%= button_to path, class: "btn btn--circle-mobile", aria: { label: label },
+      data: { bridge__overflow_menu_target: "item", bridge_title: label } do %>
+  <b aria-hidden="true"><%= symbol %></b>
+  <span><%= label %></span>
+<% end %>

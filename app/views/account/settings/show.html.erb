@@ -17,6 +17,7 @@
 
   <div class="settings__panel settings__panel--entropy panel shadow center">
     <%= render "account/settings/entropy", account: @account %>
+    <%= link_to "Monthly time report", account_time_report_path, class: "btn" if Current.user.admin? %>
     <%= render "account/settings/export" if Current.user.admin? || Current.user.owner? %>
     <%= render "account/settings/cancellation" %>
   </div>

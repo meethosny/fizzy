@@ -33,6 +33,7 @@ module Card::Closeable
       transaction do
         not_now&.destroy
         create_closure! user: user
+        time_entries.running.each(&:end_timer)
         track_event :closed, creator: user
       end
     end
