@@ -26,7 +26,7 @@ class OauthConnectedAppsPreviewTest < ActionDispatch::IntegrationTest
       sign_in_as :jz
       get_consent_screen
       assert_response :forbidden
-      assert_match "Connecting apps to Fizzy is in preview", response.body
+      assert_match "open only to people the Meriin owners have approved", response.body
 
       post_consent
       assert_response :forbidden
