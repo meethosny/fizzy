@@ -6,6 +6,9 @@ Rails.application.routes.draw do
 
   constraints host: Mcp::Server::HOST do
     post "/mcp", to: "mcp/server#create", format: false
+    match "/mcp", via: %i[ get delete ], format: false,
+      constraints: ->(request) { request.script_name.empty? && !request.head? },
+      to: ->(_env) { [ 405, { "allow" => "POST" }, [] ] }
     get "/.well-known/oauth-protected-resource/mcp", to: "mcp/protected_resource_metadata#show"
   end
 

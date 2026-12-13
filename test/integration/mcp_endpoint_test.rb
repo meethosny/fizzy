@@ -18,6 +18,36 @@ class McpEndpointTest < ActionDispatch::IntegrationTest
     Rails.application.config.x.oauth.mcp_resources = @previous
   end
 
+  test "GET advertises POST only with or without a token" do
+    untenanted { get "/mcp" }
+    assert_post_only
+
+    untenanted { get "/mcp", headers: { "Authorization" => "Bearer #{@grant.raw_token}" } }
+    assert_post_only
+  end
+
+  test "DELETE advertises POST only without authentication" do
+    untenanted { delete "/mcp" }
+    assert_post_only
+  end
+
+  test "GET and DELETE are not routed on the API host" do
+    host! "manage.meriin.com"
+    untenanted { get "/mcp" }
+    assert_response :not_found
+
+    untenanted { delete "/mcp" }
+    assert_response :not_found
+  end
+
+  test "HEAD and account-prefixed MCP requests stay unrouted" do
+    untenanted { head "/mcp" }
+    assert_response :not_found
+
+    get "/123/mcp"
+    assert_response :not_found
+  end
+
   test "challenges missing or invalid credentials and refuses other audiences" do
     rpc token: nil
     assert_response :unauthorized
@@ -94,6 +124,12 @@ class McpEndpointTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def assert_post_only
+      assert_response :method_not_allowed
+      assert_equal "POST", response.headers["Allow"]
+      assert_empty response.body
+    end
+
     def rpc(method: "tools/list", params: {}, token: @grant.raw_token, headers: {})
       headers["Authorization"] = "Bearer #{token}" if token
       headers["Accept"] = "application/json, text/event-stream"
