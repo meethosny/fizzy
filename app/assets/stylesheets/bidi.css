@@ -1,0 +1,30 @@
+@layer components {
+  .lexxy-content {
+    li:not(.lexxy-prompt-menu li) {
+      text-align: start;
+      unicode-bidi: plaintext;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6):dir(rtl) {
+      text-align: start;
+    }
+  }
+
+  :is(.lexxy-content, .card__title) code {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .step__content {
+    justify-self: start;
+  }
+
+  .cards.is-collapsed .cards__expander-title > [dir] {
+    display: block;
+    max-inline-size: inherit;
+  }
+
+  .comment__body .action-text-content > p:last-child:dir(rtl) {
+    padding-inline-start: var(--reaction-size);
+  }
+}

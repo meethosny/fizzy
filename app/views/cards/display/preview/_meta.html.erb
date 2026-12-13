@@ -7,7 +7,7 @@
     <%= card_drafted_or_added(card) %> <%= local_datetime_tag(card.created_at, style: :daysago) %>
   </span>
 
-  <span class="card__meta-text card__meta-text--author">
+  <span class="card__meta-text card__meta-text--author" dir="auto">
     <%= card.creator.familiar_name %>
   </span>
 
@@ -18,7 +18,7 @@
 
   <span class="card__meta-text card__meta-text--assignees overflow-ellipsis">
     <%= icon_tag("arrow-right", aria: { label: "Assigned to" }) if card.assignees.any? %>
-    <%= card.assignees.map { |assignee| h assignee.familiar_name }.to_sentence(two_words_connector: " / ", last_word_connector: " / ").html_safe %>
+    <%= card.assignees.map { |assignee| tag.bdi(assignee.familiar_name) }.to_sentence(two_words_connector: " / ", last_word_connector: " / ").html_safe %>
   </span>
 
   <div class="card__meta-avatars card__meta-avatars--assignees">

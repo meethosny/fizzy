@@ -1,7 +1,7 @@
 module ColumnsHelper
   def button_to_set_column(card, column)
     button_to \
-      tag.span(column.name, class: "overflow-ellipsis"),
+      tag.span(column.name, dir: "auto", class: "overflow-ellipsis"),
       card_triage_path(card, column_id: column),
       method: :post,
       class: [ "card__column-name btn", { "card__column-name--current": column == card.column && card.open? } ],

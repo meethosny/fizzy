@@ -1,8 +1,8 @@
 <% mention = notification.source %>
 
 <strong class="notificaton__mention">
-  <%= "#{mention.mentioner.first_name} mentioned you:" %>
+  <bdi dir="auto"><%= mention.mentioner.first_name %></bdi> mentioned you:
 </strong>
-<p class="notification__details">
+<p dir="auto" class="notification__details">
   <%= mention.source.mentionable_content.truncate(250) %>
 </p>

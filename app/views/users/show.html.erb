@@ -16,10 +16,10 @@
       </div>
 
       <div class="flex flex-column gap-half margin-block-end">
-        <h1 class="txt-x-large margin-none"><%= @user.name %></h1>
+        <h1 dir="auto" class="txt-x-large margin-none"><%= @user.name %></h1>
         <div class="txt-medium">
           <% if !@user.active? %>
-            <%= @user.name %> is no longer on this account
+            <bdi><%= @user.name %></bdi> is no longer on this account
           <% elsif !@user.verified? %>
             Unverified
             <div class="txt-small txt-tinted">A sign-in code has been sent to this email address, but the user has not yet logged in to confirm their identity.</div>

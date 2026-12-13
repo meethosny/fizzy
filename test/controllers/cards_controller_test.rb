@@ -217,6 +217,35 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "action-text-attachment img[alt='A full moon']"
   end
 
+  test "screen direction leaves card and comment JSON HTML unchanged" do
+    card = cards(:logo)
+    comment = comments(:logo_agreement_kevin)
+    card.update! description: "<p>حملة Meriin</p>"
+    comment.update! body: "<p>راجع الحملة</p>"
+
+    get card_path(card)
+    assert_select '.card__description p[dir="auto"]', text: "حملة Meriin"
+    assert_select '.comment__body p[dir="auto"]', text: "راجع الحملة"
+
+    get card_path(card), as: :json
+    assert_equal %(<div class="action-text-content">\n  <p>حملة Meriin</p>\n</div>\n), response.parsed_body["description_html"]
+
+    get card_comment_path(card, comment), as: :json
+    assert_equal %(<div class="action-text-content">\n  <p>راجع الحملة</p>\n</div>\n), response.parsed_body.dig("body", "html")
+  end
+
+  test "a leading mention is isolated only on screen" do
+    mention = ActionText::Attachment.from_attachable(users(:david)).to_html
+    comment = comments(:logo_agreement_kevin)
+    comment.update! body: "<p>#{mention} راجع الحملة</p>"
+
+    get card_comment_path(comment.card, comment)
+    assert_select 'p[dir="auto"] action-text-attachment[dir="auto"]'
+
+    get card_comment_path(comment.card, comment), as: :json
+    assert_not_includes response.parsed_body.dig("body", "html"), "dir="
+  end
+
   test "show as JSON" do
     card = cards(:logo)
     card.steps.create!(content: "First step")

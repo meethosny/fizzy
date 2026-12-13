@@ -1,7 +1,7 @@
 module My::MenuHelper
   def jump_field_tag
     text_field_tag :search, nil,
-      type: "search",
+      type: "search", dir: "auto",
       role: "combobox",
       placeholder: "Type to jump to a board, person, place, or tag…",
       class: "input input--transparent txt-small",
@@ -20,13 +20,13 @@ module My::MenuHelper
 
   def my_menu_board_item(board)
     my_menu_item("board", board) do
-      link_to(tag.span(board.name, class: "overflow-ellipsis"), board, class: "popup__btn btn")
+      link_to(tag.span(board.name, class: "overflow-ellipsis", dir: "auto"), board, class: "popup__btn btn")
     end
   end
 
   def my_menu_tag_item(the_tag)
     my_menu_item("tag", tag) do
-      link_to(tag.span(class: "overflow-ellipsis") do
+      link_to(tag.span(class: "overflow-ellipsis", dir: "auto") do
         tag.span("##{the_tag.title}", class: "visually-hidden") + the_tag.title
       end, cards_path(tag_ids: [ the_tag ]), class: "popup__btn btn", title: "##{the_tag.title}")
     end
@@ -34,7 +34,7 @@ module My::MenuHelper
 
   def my_menu_user_item(user)
     my_menu_item("person", user) do
-      link_to(tag.span(user.name, class: "overflow-ellipsis"), user, class: "popup__btn btn")
+      link_to(tag.span(user.name, class: "overflow-ellipsis", dir: "auto"), user, class: "popup__btn btn")
     end
   end
 

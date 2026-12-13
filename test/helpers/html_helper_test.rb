@@ -1,6 +1,29 @@
 require "test_helper"
 
 class HtmlHelperTest < ActionView::TestCase
+  test "screen direction preserves text, links and attributes and only marks outer blocks" do
+    html = <<~HTML
+      <h2>عنوان</h2><p>راجع <a href="/report">Meriin</a></p><blockquote>نص</blockquote>
+      <ul><li><p>العربية</p></li><li>English</li></ul><ol><li>خطوة</li></ol>
+      <table><tr><td><p>خلية</p></td></tr></table>
+      <figure><figcaption>وصف</figcaption></figure><pre><code>user.save!</code></pre>
+    HTML
+    fragment = Loofah.html5_fragment(rich_text_for_screen(html))
+
+    assert_equal Loofah.html5_fragment(html).text, fragment.text
+    assert_equal "/report", fragment.at_css("a")["href"]
+    assert_equal %w[ h2 p blockquote ul ol p figcaption ], fragment.css('[dir="auto"]').map(&:name)
+    assert_empty fragment.css("[dir] [dir], li[dir], td[dir]")
+    assert_equal "user.save!", fragment.at_css('pre[dir="ltr"] code').text
+  end
+
+  test "screen direction isolates a mention inside a paragraph" do
+    mention = ActionText::Attachment.from_attachable(users(:kevin)).to_html
+    fragment = Loofah.html5_fragment(rich_text_for_screen("<p>#{mention} راجع الحملة</p>"))
+
+    assert fragment.at_css('p[dir="auto"] action-text-attachment[dir="auto"]')
+  end
+
   test "convert URLs into anchor tags" do
     assert_equal_html \
       %(<p>Check this: <a href="https://example.com" rel="noopener noreferrer">https://example.com</a></p>),

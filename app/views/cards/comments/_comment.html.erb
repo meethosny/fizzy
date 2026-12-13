@@ -11,7 +11,7 @@
         <div class="comment__author flex align-center gap-half">
           <h3 class="font-weight-normal txt-normal flex-item-justify-start min-width overflow-ellipsis">
             <strong>
-              <%= link_to comment.creator.name, comment.creator, class: "txt-ink btn btn--plain fill-transparent", data: { turbo_frame: "_top" } %>
+              <%= link_to comment.creator.name, comment.creator, dir: "auto", class: "txt-ink btn btn--plain fill-transparent", data: { turbo_frame: "_top" } %>
             </strong>
 
             <%= link_to comment, class: "comment__permalink-title", data: { turbo_frame: "_top" } do %>
@@ -33,7 +33,7 @@
         </div>
 
         <div class="comment__body lexxy-content" data-controller="syntax-highlight retarget-links" data-turbo-permanent>
-          <%= comment.body %>
+          <%= rich_text_for_screen comment.body %>
         </div>
 
         <%= render "reactions/reactions", reactable: comment %>

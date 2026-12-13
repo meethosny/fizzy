@@ -2,7 +2,7 @@
   <% card.steps.each do |step| %>
     <li class="step">
       <%= check_box_tag :completed, { class: "checkbox", disabled: true, checked: step.completed? } %>
-      <%= tag.span step.content, class: "step__content" %>
+      <%= tag.span step.content, class: "step__content", dir: "auto" %>
     </li>
   <% end %>
 </ol>

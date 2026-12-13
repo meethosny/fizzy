@@ -2,7 +2,7 @@
   <%= button_to card_taggings_path(card, params: { tag_title: tag.title }), method: :post,
       class: "popup__btn btn",
       form_class: "max-width flex-item-grow" do %>
-    <span class="overflow-ellipsis flex-item-grow"><%= tag.hashtag %></span>
+    <span class="overflow-ellipsis flex-item-grow" dir="auto"><%= tag.hashtag %></span>
     <%= icon_tag "check", size: 18, class: "checked flex-item-no-shrink flex-item-justify-end", style: "--icon-size: 1em" %>
   <% end %>
 </li>

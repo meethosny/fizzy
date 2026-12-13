@@ -53,7 +53,7 @@
             <ul class="margin-none">
               <% webhooks.each do |webhook| %>
                 <li>
-                  <strong><%= webhook.name %></strong> on <%= webhook.board.name %><%= " in #{webhook.account.name}" unless webhook.account == Current.account %>
+                  <strong><%= webhook.name %></strong> on <bdi><%= webhook.board.name %></bdi><% unless webhook.account == Current.account %> in <bdi><%= webhook.account.name %></bdi><% end %>
                   <%= hidden_field_tag "webhook_ids[]", webhook.id, id: nil %>
                 </li>
               <% end %>

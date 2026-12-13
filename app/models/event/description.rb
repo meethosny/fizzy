@@ -10,7 +10,7 @@ class Event::Description
   end
 
   def to_html
-    to_sentence(creator_tag, card_title_tag).html_safe
+    to_sentence(creator_tag, card_title_tag) { |value| tag.bdi(value) }.html_safe
   end
 
   def to_plain_text
@@ -18,23 +18,23 @@ class Event::Description
   end
 
   private
-    def to_sentence(creator, card_title)
+    def to_sentence(creator, card_title, &format)
       if event.action.comment_created?
         comment_sentence(creator, card_title)
       else
-        action_sentence(creator, card_title)
+        action_sentence(creator, card_title, &(format || method(:h)))
       end
     end
 
     def creator_tag
       tag.span data: { creator_id: event.creator.id } do
         tag.span("You", data: { only_visible_to_you: true }) +
-        tag.span(event.creator.name, data: { only_visible_to_others: true })
+        tag.span(tag.bdi(event.creator.name), data: { only_visible_to_others: true })
       end
     end
 
     def card_title_tag
-      tag.span card.title, class: "txt-underline"
+      tag.span tag.bdi(card.title), class: "txt-underline"
     end
 
     def creator_name
@@ -53,12 +53,17 @@ class Event::Description
       "#{creator} commented on #{card_title}"
     end
 
-    def action_sentence(creator, card_title)
+    def action_sentence(creator, card_title, &format)
       case event.action
       when "card_assigned"
-        assigned_sentence(creator, card_title)
+        if event.assignees.include?(user)
+          "#{creator} will handle #{card_title}"
+        else
+          "#{creator} assigned #{assignee_names(&format)} to #{card_title}"
+        end
       when "card_unassigned"
-        unassigned_sentence(creator, card_title)
+        names = event.assignees.include?(user) ? "yourself" : assignee_names(&format)
+        "#{creator} unassigned #{names} from #{card_title}"
       when "card_published"
         "#{creator} added #{card_title}"
       when "card_closed"
@@ -72,57 +77,29 @@ class Event::Description
       when "card_resumed"
         "#{creator} resumed #{card_title}"
       when "card_title_changed"
-        renamed_sentence(creator, card_title)
+        %(#{creator} renamed #{card_title} (was: "#{yield old_title}"))
       when "card_board_changed", "card_collection_changed"
-        moved_sentence(creator, card_title)
+        %(#{creator} moved #{card_title} to "#{yield new_location}")
       when "card_triaged"
-        triaged_sentence(creator, card_title)
+        %(#{creator} moved #{card_title} to "#{yield column}")
       when "card_sent_back_to_triage"
         %(#{creator} moved #{card_title} back to "Maybe?")
       end
     end
 
-    def assigned_sentence(creator, card_title)
-      if event.assignees.include?(user)
-        "#{creator} will handle #{card_title}"
-      else
-        "#{creator} assigned #{assignee_names} to #{card_title}"
-      end
-    end
-
-    def unassigned_sentence(creator, card_title)
-      "#{creator} unassigned #{unassigned_names} from #{card_title}"
-    end
-
-    def renamed_sentence(creator, card_title)
-      %(#{creator} renamed #{card_title} (was: "#{old_title}"))
-    end
-
-    def moved_sentence(creator, card_title)
-      %(#{creator} moved #{card_title} to "#{new_location}")
-    end
-
-    def triaged_sentence(creator, card_title)
-      %(#{creator} moved #{card_title} to "#{column}")
-    end
-
-    def assignee_names
-      h event.assignees.pluck(:name).to_sentence
-    end
-
-    def unassigned_names
-      h(event.assignees.include?(user) ? "yourself" : assignee_names)
+    def assignee_names(&format)
+      event.assignees.pluck(:name).map(&format).to_sentence
     end
 
     def old_title
-      h event.particulars.dig("particulars", "old_title")
+      event.particulars.dig("particulars", "old_title")
     end
 
     def new_location
-      h(event.particulars.dig("particulars", "new_board") || event.particulars.dig("particulars", "new_collection"))
+      event.particulars.dig("particulars", "new_board") || event.particulars.dig("particulars", "new_collection")
     end
 
     def column
-      h event.particulars.dig("particulars", "column")
+      event.particulars.dig("particulars", "column")
     end
 end

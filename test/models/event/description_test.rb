@@ -1,6 +1,20 @@
 require "test_helper"
 
 class Event::DescriptionTest < ActiveSupport::TestCase
+  test "a move isolates each Arabic value in HTML only" do
+    event = events(:logo_published)
+    event.creator.name = "أحمد"
+    event.eventable.title = "حملة Meriin"
+    event.action = "card_triaged"
+    event.particulars = { "particulars" => { "column" => "مراجعة" } }
+    description = event.description_for(users(:jz))
+
+    html = Nokogiri::HTML5.fragment(description.to_html)
+    assert_equal [ "أحمد", "حملة Meriin", "مراجعة" ], html.css("bdi").map(&:text)
+    assert_includes description.to_html, 'to "<bdi>مراجعة</bdi>"'
+    assert_equal 'أحمد moved &quot;حملة Meriin&quot; to "مراجعة"', description.to_plain_text
+  end
+
   test "html description is html safe" do
     description = events(:logo_published).description_for(users(:david))
 

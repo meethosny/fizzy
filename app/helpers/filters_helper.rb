@@ -1,7 +1,7 @@
 module FiltersHelper
   def filter_chip_tag(text, params)
     link_to cards_path(params), class: "btn txt-x-small btn--remove fill-selected flex-inline" do
-      concat tag.span(text)
+      concat tag.span(text, dir: "auto")
       concat icon_tag("close")
     end
   end
@@ -12,7 +12,7 @@ module FiltersHelper
   end
 
   def filter_selected_boards_title(user_filtering)
-    user_filtering.selected_board_titles.collect { tag.strong it }.to_sentence.html_safe
+    user_filtering.selected_board_titles.collect { tag.strong it, dir: "auto" }.to_sentence.html_safe
   end
 
   def filter_place_menu_item(path, label, icon, new_window: false, current: false, turbo: true)
@@ -23,7 +23,7 @@ module FiltersHelper
     tag.li class: "popup__item", id: "filter-place-#{label.parameterize}", data: { filter_target: "item", navigable_list_target: "item" }, aria: { checked: current } do
       concat icon_tag(icon, class: "popup__icon")
       concat(link_to(path, link_to_params.merge(class: "popup__btn btn"), data: { turbo: turbo }) do
-        concat tag.span(label, class: "overflow-ellipsis")
+        concat tag.span(label, class: "overflow-ellipsis", dir: "auto")
         concat icon_tag("check", class: "checked flex-item-justify-end", "aria-hidden": true)
       end)
     end

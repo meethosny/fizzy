@@ -9,7 +9,7 @@
   <%= form.label :q, "Search Fizzy", class: "font-weight-black txt-nowrap" %>
   <%= text_field_tag :q, query_terms,
         class: "search__input input",
-        type: "search",
+        type: "search", dir: "auto",
         placeholder: "Find something…",
         autocomplete: "off",
         autofocus: true,

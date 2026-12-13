@@ -2,7 +2,7 @@
   style="--card-count: <%= [ count, 15 ].min %>" aria-controls="<%= column_id %>" aria-expanded="false">
   <span class="cards__expander-count" data-drag-and-drop-counter="true"><%= count > 99 ? "99+" : count %></span>
   <h2 class="cards__expander-title" data-collapsible-columns-target="title">
-    <%= title %>
+    <span class="overflow-ellipsis" dir="auto"><%= title %></span>
     <%= icon_tag "collapse" %>
   </h2>
 </button>

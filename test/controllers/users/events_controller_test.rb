@@ -12,7 +12,9 @@ class Users::EventsControllerTest < ActionDispatch::IntegrationTest
 
   test "show other" do
     get user_events_path(users(:david))
-    assert_in_body "What has David been up to?"
+    assert_select "h1", text: "What has David been up to?" do
+      assert_select "bdi", text: "David"
+    end
   end
 
   test "show returns not found for an unparseable day param" do

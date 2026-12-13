@@ -26,6 +26,22 @@ module NotificationsHelper
     end
   end
 
+  def event_notification_body_html(event)
+    case event_notification_action(event)
+    when "card_assigned"
+      names = event.assignees.pluck(:name).map { |name| tag.bdi(name) }
+      safe_join([ "Assigned to ", names.empty? ? "self" : to_sentence(names) ])
+    when "card_triaged"
+      safe_join([ "Moved to ", tag.bdi(event.particulars.dig("particulars", "column")), " by ", tag.bdi(event.creator.name) ])
+    when "comment_created", "card_auto_postponed"
+      event_notification_body(event)
+    else
+      # The remaining details lines end with the creator's name.
+      creator = event.creator.name
+      safe_join([ event_notification_body(event).delete_suffix(creator), tag.bdi(creator) ])
+    end
+  end
+
   def notification_tag(notification, &)
     tag.div id: dom_id(notification), class: "tray__item tray__item--notification", data: {
       navigable_list_target: "item",

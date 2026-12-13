@@ -41,7 +41,7 @@
 
       <dialog class="dialog panel shadow" data-dialog-target="dialog" style="--panel-size: 50ch;">
         <p class="margin-none-block-start txt-balance">
-          <strong>Scan this code to join <%= Current.account.name %>:</strong>
+          <strong>Scan this code to join <bdi><%= Current.account.name %></bdi>:</strong>
         </p>
 
         <%= qr_code_image(url) %>

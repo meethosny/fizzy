@@ -116,9 +116,7 @@ class ActiveSearch::StoreAdapters::MysqlShardedTest < ActiveSupport::TestCase
     assert_equal "Implement #{mark('authentication')} now", result
   end
 
-  test "highlight marks an accented word the sanitizer truncated" do
-    assert_equal "caf ", Search::Query.new(terms: "café").tap(&:valid?).terms
-
+  test "highlight marks an accented word from a truncated query" do
     result = @adapter.send(:highlight_text, "a naive café here", "caf")
 
     assert_equal "a naive #{mark('café')} here", result

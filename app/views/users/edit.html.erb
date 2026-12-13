@@ -29,7 +29,7 @@
 
       <div class="flex align-center gap">
         <label class="flex align-center gap input input--actor">
-          <%= form.text_field :name, class: "input full-width", autocomplete: "name", placeholder: "Name", autofocus: true, required: true, data: { "1p-ignore": true, action: "keydown.esc@document->form#cancel" } %>
+          <%= form.text_field :name, dir: "auto", class: "input full-width", autocomplete: "name", placeholder: "Name", autofocus: true, required: true, data: { "1p-ignore": true, action: "keydown.esc@document->form#cancel" } %>
         </label>
       </div>
       <div class="flex align-center gap">

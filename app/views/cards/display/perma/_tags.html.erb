@@ -18,7 +18,7 @@
     <div class="card__tags-list min-width">
       <% card.tags.each_with_index do |tag, index| %>
         <%= link_to cards_path(board_ids: [ card.board ], tag_ids: [ tag.id ]),
-              class: "card__tag btn btn--plain min-width txt-uppercase fill-transparent" do %>
+              dir: "auto", class: "card__tag btn btn--plain min-width txt-uppercase fill-transparent" do %>
           <%= tag.title %>
         <% end %><%= "," unless index == card.tags.size - 1 %>
       <% end %>

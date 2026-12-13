@@ -30,8 +30,8 @@ export default class extends Controller {
     if (!allowedPaths.includes(referrerPath)) { return }
 
     link.href = this.#referrerUrl
-    const strong = link.querySelector("strong")
-    if (strong) { strong.textContent = `Back to ${this.#referrerLabel}` }
+    const label = link.querySelector("strong bdi")
+    if (label) { label.textContent = this.#referrerLabel }
   }
 
   get #referrerPath() {

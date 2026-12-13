@@ -1,8 +1,8 @@
 <lexxy-prompt-item>
   <template type="menu">
-    #<%= card.number %> <%= card.title %>
+    #<%= card.number %> <bdi><%= card.title %></bdi>
   </template>
   <template type="editor">
-    <%= link_to "##{card.number} #{card.title}", card_path(card) %>
+    <%= link_to card_path(card) do %>#<%= card.number %> <bdi><%= card.title %></bdi><% end %>
   </template>
 </lexxy-prompt-item>

@@ -1,9 +1,13 @@
 <% event = notification.source %>
 
-<div class="card__title overflow-ellipsis">
-  <%= event_notification_title(event) %>
+<div dir="auto" class="card__title overflow-ellipsis">
+  <% if event.action.comment_created? %>
+    RE: <bdi><%= card_notification_title(event.eventable.card) %></bdi>
+  <% else %>
+    <%= event_notification_title(event) %>
+  <% end %>
 </div>
 
-<div class="card__notification-body overflow-ellipsis">
-  <%= event_notification_body(event) %>
+<div dir="auto" class="card__notification-body overflow-ellipsis">
+  <%= event_notification_body_html(event) %>
 </div>

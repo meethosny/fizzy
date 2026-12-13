@@ -54,6 +54,19 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".search__blank-slate", text: "No matches"
   end
 
+  test "SQLite highlights whole prefixed words in Arabic titles and excerpts" do
+    skip if sharded_search?
+
+    @board.cards.create!(title: "تم إطلاق الحملة اليوم", description: "والحملة مستمرة", creator: @user, status: "published")
+    @comment_card.comments.create!(body: "بالحملة الجديدة", creator: @user)
+
+    get search_path(q: "حملة", script_name: "/#{@account.external_account_id}")
+    assert_response :success
+    assert_select ".search__title bdi mark", text: "الحملة"
+    assert_select ".search__excerpt mark", text: "والحملة"
+    assert_select '.search__excerpt--comment div[dir="auto"] mark', text: "بالحملة"
+  end
+
   test "search as JSON" do
     get search_path(q: "broken", script_name: "/#{@account.external_account_id}"), as: :json
     assert_response :success

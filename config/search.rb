@@ -1,5 +1,4 @@
-# Ours, not the gem's: registration is the only thing that resolves the name
-# config/search.yml gives. SQLite uses the gem's own adapter.
+ActiveSearch.register_adapter :sqlite, "ActiveSearch::StoreAdapters::SQLiteArabic"
 ActiveSearch.register_adapter :mysql_sharded, "ActiveSearch::StoreAdapters::MysqlSharded"
 
 ActiveSearch.define_index(:searchable, polymorphic: true, route_by: :account_id,

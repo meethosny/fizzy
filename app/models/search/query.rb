@@ -42,10 +42,10 @@ class Search::Query < ApplicationRecord
     end
 
     def quote_joined_words(terms)
-      terms.gsub(/"[^"]*"|\w+(?:[^\w[:space:]\u200B"]+\w+)+/) { |match| match.start_with?("\"") ? match : "\"#{match}\"" }
+      terms.gsub(/"[^"]*"|[\p{L}\p{M}\p{Nd}_]+(?:[^\p{L}\p{M}\p{Nd}_[:space:]\u200B"]+[\p{L}\p{M}\p{Nd}_]+)+/) { |match| match.start_with?("\"") ? match : "\"#{match}\"" }
     end
 
     def remove_invalid_search_characters(terms)
-      terms.gsub(/[^\w"]/, " ")
+      terms.gsub(/[^\p{L}\p{M}\p{Nd}_"]/, " ")
     end
 end

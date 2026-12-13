@@ -17,7 +17,7 @@ module ApplicationHelper
       data[:turbo_navigation_allowed_referrer_paths] = prefer_referrer.join(",")
     end
     link_to url, class: "btn btn--back btn--circle-mobile", data: data, **options do
-      icon_tag("arrow-left") + tag.strong("Back to #{label}", class: "overflow-ellipsis") + tag.kbd("ESC", class: "txt-x-small hide-on-touch").html_safe
+      icon_tag("arrow-left") + tag.strong(safe_join([ "Back to ", tag.bdi(label) ]), class: "overflow-ellipsis") + tag.kbd("ESC", class: "txt-x-small hide-on-touch").html_safe
     end
   end
 end

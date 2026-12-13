@@ -12,6 +12,35 @@ class Notification::BundleMailerTest < ActionMailer::TestCase
     )
   end
 
+  test "Arabic board, title and author get direction only in HTML" do
+    @user.update_column(:name, "أحمد")
+    boards(:writebook).update_column(:name, "التسويق")
+    cards(:logo).update_column(:title, "حملة Meriin")
+    event = events(:logo_published)
+    event.update_columns(action: "card_triaged", particulars: { "particulars" => { "column" => "مراجعة" } })
+    create_notification(@user, source: event)
+
+    email = Notification::BundleMailer.notification(@bundle)
+    html = Nokogiri::HTML5(email.html_part.decoded)
+    assert_equal "التسويق", html.at_css('.notification__board[dir="auto"]').text
+    assert_equal "#1 حملة Meriin", html.at_css('a.card__title[dir="auto"]').text
+    assert_equal "أحمد", html.at_css('.notification__author[dir="auto"]').text.strip
+    assert_equal [ "مراجعة", "أحمد" ], html.css(".notification__details bdi").map(&:text)
+    assert_includes email.text_part.decoded, "التسويق\n-------\n\n#1 حملة Meriin\n\nأحمد:\nMoved to مراجعة by أحمد\n"
+  end
+
+  test "Arabic mention name and excerpt get direction only in HTML" do
+    users(:jz).update_column(:name, "عمر")
+    comments(:logo_agreement_jz).update!(body: "<p>راجع الحملة</p>")
+    create_notification(@user, source: mentions(:logo_comment_david_mention_by_jz))
+
+    email = Notification::BundleMailer.notification(@bundle)
+    html = Nokogiri::HTML5(email.html_part.decoded)
+    assert_equal "عمر", html.at_css('strong bdi[dir="auto"]').text
+    assert_equal "راجع الحملة", html.at_css('.notification__details[dir="auto"]').text.strip
+    assert_includes email.text_part.decoded, "عمر mentioned you:\nراجع الحملة\n"
+  end
+
   test "renders avatar with initials in span when avatar is not attached" do
     create_notification(@user)
 

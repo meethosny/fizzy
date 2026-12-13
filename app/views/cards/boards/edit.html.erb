@@ -8,7 +8,7 @@
     <%= filter_title "Move this card to…" %>
 
     <%= text_field_tag :search, nil, placeholder: "Filter…", class: "input input--transparent txt-small margin-block-half font-weight-normal", autofocus: true,
-          type: "search", autocorrect: "off", autocomplete: "off", data: { "1p-ignore": "true", filter_target: "input", dialog_target: "focusMouse", action: "input->filter#filter" } %>
+          type: "search", dir: "auto", autocorrect: "off", autocomplete: "off", data: { "1p-ignore": "true", filter_target: "input", dialog_target: "focusMouse", action: "input->filter#filter" } %>
 
     <ul class="popup__list margin-block-start-half margin-none-block-end" data-filter-target="list">
       <% @boards.each do |board| %>
@@ -16,7 +16,7 @@
           <%= button_to card_board_path(@card, params: { board_id: board.id }), method: :patch,
                 class: "popup__btn btn",
                 form_class: "max-width flex-item-grow" do %>
-            <span class="overflow-ellipsis flex-item-grow"><%= board.name %></span>
+            <span class="overflow-ellipsis flex-item-grow" dir="auto"><%= board.name %></span>
             <%= icon_tag "check", size: 18, class: "checked flex-item-no-shrink flex-item-justify-end", style: "--icon-size: 1em" %>
           <% end %>
         </li>
